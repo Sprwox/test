@@ -904,7 +904,7 @@ function mgDraw(dt){
   mgGround(g, dt);
   if (MG.landed && MG.state === "dead") {   // 地面についた姿
     const im = mgLand[MG.landIdx || 0];
-    if (im.complete && im.naturalWidth) { const kk = 74 * 1.4 / mgFly.naturalWidth, w = im.naturalWidth * kk, h = im.naturalHeight * kk, pop = Math.min(1, MG.landT / .18), k = 1 + .12 * Math.sin(pop * Math.PI); g.save(); g.translate(MG.bx, 640 - MGC.GROUND + 8); g.scale(k, k); g.drawImage(im, -w / 2, -h, w, h); g.restore(); }
+    if (im.complete && im.naturalWidth) { const kk = 74 * 1.4 * [1, 1, 1.35][MG.landIdx || 0] / mgFly.naturalWidth, w = im.naturalWidth * kk, h = im.naturalHeight * kk, pop = Math.min(1, MG.landT / .18), k = 1 + .12 * Math.sin(pop * Math.PI); g.save(); g.translate(MG.bx, 640 - MGC.GROUND + 8); g.scale(k, k); g.drawImage(im, -w / 2, -h, w, h); g.restore(); }
   } else if (MG.state !== "idle" && MG.state !== "over" && mgFly.complete && mgFly.naturalWidth) {
     const k = 74 / mgFly.naturalWidth, im = (MG.jumpT > 0 && mgJump.complete && mgJump.naturalWidth) ? mgJump : mgFly, w = im.naturalWidth * k, h = im.naturalHeight * k;
     MG.jumpT = Math.max(0, MG.jumpT - dt); g.save(); g.translate(MG.bx, MG.by); g.rotate(im === mgJump ? MG.rot * .5 : MG.rot); g.drawImage(im, -w / 2, -h / 2 - 2, w, h); g.restore();
