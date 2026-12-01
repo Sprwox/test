@@ -861,7 +861,7 @@ function mgFlap(){
   if (MG.state === "ready") { mgSetState("play"); MG.vy = MGC.FLAP; MG.jumpT = .2; mgSpawn(MG.W + 30); sfxFlap(); return; }
   if (MG.state === "play") { MG.vy = MGC.FLAP; MG.jumpT = .2; sfxFlap(); }
 }
-const mgLand = Array.from({length:3}, (_, i) => { const im = new Image(); im.src = "mg-land-" + (i + 1) + ".webp"; return im; });
+const mgLand = Array.from({length:2}, (_, i) => { const im = new Image(); im.src = "mg-land-" + (i + 1) + ".webp"; return im; });
 function mgDie(ground){
   MG.state = "dead"; MG.deadT = 0; MG.flash = 1; sfxHit(ground ? .45 : .8);
   MG.landIdx = Math.floor(Math.random() * mgLand.length); MG.landed = !!ground; MG.landT = 0;   // 落ちたときの姿(ランダム)
@@ -904,7 +904,7 @@ function mgDraw(dt){
   mgGround(g, dt);
   if (MG.landed && MG.state === "dead") {   // 地面についた姿
     const im = mgLand[MG.landIdx || 0];
-    if (im.complete && im.naturalWidth) { const kk = 74 * 1.4 * [1, 1, 1.35][MG.landIdx || 0] / mgFly.naturalWidth, w = im.naturalWidth * kk, h = im.naturalHeight * kk, pop = Math.min(1, MG.landT / .18), k = 1 + .12 * Math.sin(pop * Math.PI); g.save(); g.translate(MG.bx, 640 - MGC.GROUND + 8); g.scale(k, k); g.drawImage(im, -w / 2, -h, w, h); g.restore(); }
+    if (im.complete && im.naturalWidth) { const kk = 74 * 1.4 * [1, 1.35][MG.landIdx || 0] / mgFly.naturalWidth, w = im.naturalWidth * kk, h = im.naturalHeight * kk, pop = Math.min(1, MG.landT / .18), k = 1 + .12 * Math.sin(pop * Math.PI); g.save(); g.translate(MG.bx, 640 - MGC.GROUND + 8); g.scale(k, k); g.drawImage(im, -w / 2, -h, w, h); g.restore(); }
   } else if (MG.state !== "idle" && MG.state !== "over" && mgFly.complete && mgFly.naturalWidth) {
     const k = 74 / mgFly.naturalWidth, im = (MG.jumpT > 0 && mgJump.complete && mgJump.naturalWidth) ? mgJump : mgFly, w = im.naturalWidth * k, h = im.naturalHeight * k;
     MG.jumpT = Math.max(0, MG.jumpT - dt); g.save(); g.translate(MG.bx, MG.by); g.rotate(im === mgJump ? MG.rot * .5 : MG.rot); g.drawImage(im, -w / 2, -h / 2 - 2, w, h); g.restore();
@@ -942,7 +942,7 @@ $("mgPTop").addEventListener("click", closeMg);
 document.addEventListener("visibilitychange", () => { if (document.hidden && MG.open && (MG.state === "play" || MG.state === "count")) { if (MG.state === "play") MG.prev = "play"; clearTimeout(MG.cdT); mgSetState("paused"); } });
 
 /* 先読み(切り替え時に画像が遅れて出ないように) */
-["home-bg.jpg", "install-guide.webp", "ui-rw-head.webp", "ui-rw-1.webp", "ui-rw-2.webp", "ui-rw-3.webp", "ui-nav-home.webp", "ui-nav-todo.webp", "ui-nav-game.webp", "ui-nav-shop.webp", "shop-head.webp", "shop-tab1.webp", "shop-tab2.webp", "shop-tab3.webp", "shop-tab4.webp", "shop-bag.webp", "mg-land-1.webp", "mg-land-2.webp", "mg-land-3.webp", "shop-bg.webp", "chara-th-default.webp", "chara-th-fuyu.webp", "chara-th-shogatsu.webp", "chara-th-sou.webp", "chara-fuyu.webp", "chara-shogatsu.webp", "chara-sou.webp", "ui-nav-set.webp", "default.webp", "mg-fly.webp", "mg-jump.webp", "mg-fall.webp", "mg-bottles.webp", "mg-face-1.webp", "mg-face-2.webp", "mg-face-3.webp", "mg-face-4.webp", "mg-face-5.webp", "mg-face-6.webp", "hud.webp", "btn-todo.webp", "btn-tiktok.webp", "btn-game.webp", "btn-shop.webp", "btn-set.webp"].forEach(src => { const i = new Image(); i.src = src; });
+["home-bg.jpg", "install-guide.webp", "ui-rw-head.webp", "ui-rw-1.webp", "ui-rw-2.webp", "ui-rw-3.webp", "ui-nav-home.webp", "ui-nav-todo.webp", "ui-nav-game.webp", "ui-nav-shop.webp", "shop-head.webp", "shop-tab1.webp", "shop-tab2.webp", "shop-tab3.webp", "shop-tab4.webp", "shop-bag.webp", "mg-land-1.webp", "mg-land-2.webp", "shop-bg.webp", "chara-th-default.webp", "chara-th-fuyu.webp", "chara-th-shogatsu.webp", "chara-th-sou.webp", "chara-fuyu.webp", "chara-shogatsu.webp", "chara-sou.webp", "ui-nav-set.webp", "default.webp", "mg-fly.webp", "mg-jump.webp", "mg-fall.webp", "mg-bottles.webp", "mg-face-1.webp", "mg-face-2.webp", "mg-face-3.webp", "mg-face-4.webp", "mg-face-5.webp", "mg-face-6.webp", "hud.webp", "btn-todo.webp", "btn-tiktok.webp", "btn-game.webp", "btn-shop.webp", "btn-set.webp"].forEach(src => { const i = new Image(); i.src = src; });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
