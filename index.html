@@ -76,7 +76,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 #sList .row{position:relative;flex:none;display:flex;align-items:center;gap:10px;min-height:104px;padding:8px 12px 8px 8px;border-radius:22px;background:linear-gradient(#fff,#f1eeff);border:3px solid rgba(150,140,232,.4);box-shadow:0 3px 8px rgba(110,100,200,.15),inset 0 2px 0 #fff}
 #sList .rth{position:relative;flex:none;width:88px;height:88px;margin-left:4px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 30% 28%,#fff,#cfe4ff 55%,#e3d3ff);border:3px solid #fff;box-shadow:0 0 0 2px rgba(150,140,232,.45),0 3px 8px rgba(120,110,210,.25)}
 #sList .rth i{display:none}
-#sList .rth img{position:absolute;left:50%;top:0;width:112%;height:auto;transform:translateX(-50%);pointer-events:none}
+#sList .rth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #sList .rinfo{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 #sList .rname{font-size:17px;font-weight:800;line-height:1.2}
 #sList .rdesc{font-size:12px;font-weight:700;color:#8e92d6;line-height:1.3}
@@ -711,8 +711,8 @@ try { MG.best = Number(localStorage.getItem(MGK)) || 0; } catch(e) {}
 const mgFly = new Image(); mgFly.src = "mg-fly.webp";
 const mgJump = new Image(); mgJump.src = "mg-jump.webp";
 const mgBot = new Image(); mgBot.src = "mg-bottles.webp";
-const BOT = [{sx:0,sw:230,sh:443,row:394},{sx:240,sw:230,sh:460,row:379},{sx:480,sw:230,sh:464,row:413},{sx:720,sw:230,sh:462,row:403},{sx:960,sw:230,sh:450,row:378}];   // 瓶5色(まん中のなめらかな1行を、縦にのばす)
-const GEO = [[.17,.83,0,.13],[.34,.66,.13,.34],[.12,.88,.34,.42],[.04,.96,.42,9]];   // 当たり判定: ポンプの先 / くび / かた / 本体(瓶の幅・高さに対する割合)
+const BOT = [{sx:0,sw:192,ch:330,ty:336,th:132,t0:11},{sx:200,sw:192,ch:330,ty:336,th:132,t0:11},{sx:400,sw:192,ch:330,ty:336,th:132,t0:12},{sx:600,sw:192,ch:330,ty:336,th:132,t0:11},{sx:800,sw:192,ch:330,ty:336,th:132,t0:4}];   // 瓶5色: 上(ポンプ〜ラベル)の絵 + すき間をうめるタイル(上下たがいちがいに並べるので、のばさずに自然につながる)
+const GEO = [[[46,156,11,25],[27,157,25,53],[32,148,53,67],[53,141,67,109],[31,162,109,123],[15,177,123,137],[3,188,137,9999]],[[44,154,11,25],[25,155,25,53],[31,146,53,67],[53,140,67,109],[31,161,109,123],[15,177,123,137],[4,187,137,9999]],[[46,155,12,26],[26,156,26,54],[31,145,54,68],[52,139,68,110],[30,161,110,124],[14,177,124,138],[4,187,138,9999]],[[44,154,11,25],[25,155,25,53],[30,145,53,67],[51,139,67,109],[29,161,109,123],[13,176,123,137],[3,187,137,9999]],[[66,128,4,18],[44,149,18,46],[49,145,46,60],[57,137,60,74],[52,139,74,102],[40,151,102,116],[23,168,116,130],[9,181,130,144],[4,186,144,9999]]];   // 当たり判定(瓶ごと): [左,右,上,下] 画像のピクセル
 const FACES = 6, pickFace = () => "mg-face-" + (1 + Math.floor(Math.random() * FACES)) + ".webp";
 const rnd = (a, b) => a + Math.random() * (b - a), clampN = (v, a, b) => Math.max(a, Math.min(b, v));
 function genCity(hmin, hmax, col, win){ const a = []; let x = 0; while (x < 760) { const w = rnd(34, 70); a.push({x, w, h:rnd(hmin, hmax), wins:Math.floor(rnd(2, 5))}); x += w + rnd(2, 10); } return {a, col, win, w:x, off:0}; }
@@ -787,17 +787,20 @@ function capBottle(g, x, yEnd, pw){   // 上からぶら下がる、キャップ
 }
 function hitRect(cx, cy, r, x, y, w, h){ const nx = clampN(cx, x, x + w), ny = clampN(cy, y, y + h), dx = cx - nx, dy = cy - ny; return dx * dx + dy * dy < r * r; }
 function bottleDraw(g, vi, x, yTip, targetLen, flip){   // yTip = ポンプの先。flip=true で逆さ(上からぶら下がる)
-  const v = BOT[vi], W = MGC.PW, sc = W / v.sw, nat = v.sh * sc, rowU = v.row * sc, botH = (v.sh - v.row) * sc, extra = Math.max(0, targetLen - nat);
+  const v = BOT[vi], W = MGC.PW, sc = W / v.sw, capH = (v.ch - v.t0) * sc, tH = v.th * sc;
   g.save(); if (flip) { g.translate(x + W, yTip); g.rotate(Math.PI); } else g.translate(x, yTip);
-  g.drawImage(mgBot, v.sx, 0, v.sw, v.row, 0, 0, W, rowU);
-  if (extra > 0) g.drawImage(mgBot, v.sx, v.row, v.sw, 1, 0, rowU - 0.4, W, extra + 0.8);
-  g.drawImage(mgBot, v.sx, v.row, v.sw, v.sh - v.row, 0, rowU + extra, W, botH);
+  g.drawImage(mgBot, v.sx, v.t0, v.sw, v.ch - v.t0, 0, 0, W, capH);
+  g.beginPath(); g.rect(-2, 0, W + 4, targetLen); g.clip();
+  for (let y = capH - .5, i = 0; y < targetLen; y += tH, i++) {   // 本体はタイルを上下たがいちがいに(つなぎ目がなめらか)
+    g.save(); g.translate(0, y); if (i % 2) { g.translate(0, tH); g.scale(1, -1); }
+    g.drawImage(mgBot, v.sx, v.ty, v.sw, v.th, 0, 0, W, tH + .6); g.restore();
+  }
   g.restore();
 }
 function bottleHit(x, yTip, vi, flip){
-  const v = BOT[vi], W = MGC.PW, H = v.sh * W / v.sw, pad = 3;
-  for (const [x0, x1, y0, y1] of GEO) {
-    const a = y0 * H, b = y1 >= 9 ? 900 : y1 * H, rx = x + x0 * W + pad / 2, rw = (x1 - x0) * W - pad, ry = flip ? yTip - b : yTip + a;
+  const v = BOT[vi], W = MGC.PW, sc = W / v.sw, pad = 3;
+  for (const [x0, x1, y0, y1] of GEO[vi]) {
+    const a = (y0 - v.t0) * sc, b = y1 >= 9999 ? 900 : (y1 - v.t0) * sc, rw = (x1 - x0) * sc - pad, rx = flip ? x + W - x1 * sc + pad / 2 : x + x0 * sc + pad / 2, ry = flip ? yTip - b : yTip + a;
     if (hitRect(MG.bx, MG.by, MGC.R, rx, ry, rw, b - a)) return true;
   }
   return false;
