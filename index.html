@@ -203,7 +203,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 #mgCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #mgHud{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));display:none;justify-content:space-between;align-items:flex-start;pointer-events:none}
 #mg.hud #mgHud{display:flex}
-.hp{display:flex;flex-direction:column;align-items:center;padding:5px 20px 4px;min-width:96px;border-radius:30px;background:linear-gradient(rgba(255,255,255,.9),rgba(222,232,255,.85));border:3px solid #fff;box-shadow:0 5px 12px rgba(100,120,210,.25),inset 0 -3px 0 rgba(150,170,240,.3);line-height:1.05}
+.hp{display:flex;flex-direction:column;align-items:center;padding:5px 16px 4px;min-width:104px;border-radius:30px;background:linear-gradient(rgba(255,255,255,.9),rgba(222,232,255,.85));border:3px solid #fff;box-shadow:0 5px 12px rgba(100,120,210,.25),inset 0 -3px 0 rgba(150,170,240,.3);line-height:1.05}
 .hp small{display:flex;align-items:center;gap:3px;font-size:13px;font-weight:800;color:#6ea6ff;-webkit-text-stroke:3px #fff;paint-order:stroke fill;letter-spacing:.04em}
 .hp small .ic{width:18px;height:18px}
 .hp b{font-size:32px;font-weight:800;color:#7a72d8;text-shadow:0 2px 0 rgba(255,255,255,.9)}
@@ -240,6 +240,9 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 .go2{color:#ff9ccb;margin-top:-6px}
 .mgres{display:flex;align-items:center;gap:8px;width:100%;max-width:420px;justify-content:center}
 
+#mgScoreNum[data-len="4"],#mgBestNum[data-len="4"]{font-size:23px}
+#mgOScore[data-len="4"],#mgOBest[data-len="4"]{font-size:32px}
+.mgrec b[data-len="4"]{font-size:28px}
 #mgScoreNum::after,#mgBestNum::after,#mgOScore::after,#mgOBest::after{content:"m";font-size:.5em;margin-left:2px;opacity:.85}
 .mgrec{display:flex;align-items:baseline;gap:6px;padding:6px 22px;border-radius:999px;background:linear-gradient(rgba(255,255,255,.92),rgba(222,232,255,.88));border:3px solid #fff;box-shadow:0 4px 10px rgba(100,120,210,.22);color:#7a72d8;font-weight:800}
 .mgrec span{font-size:15px}.mgrec b{font-size:30px;line-height:1}.mgrec i{font-style:normal;font-size:16px}
@@ -268,12 +271,15 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 #todo .ok{right:2px;top:-4px}
 #trackLine{top:42px}
 #tNav{height:76px;padding:0 16px 6px;gap:0;align-items:flex-end;border:3px solid #bdb6f2;background:linear-gradient(rgba(255,255,255,.93),rgba(233,229,252,.96));box-shadow:0 8px 22px rgba(120,110,210,.3),inset 0 2px 0 #fff}
-#tNav{left:0;right:0;bottom:0;height:calc(86px + env(safe-area-inset-bottom,0px));padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));border-radius:30px 30px 0 0;border-width:3px 0 0;border-style:solid;border-color:#bdb6f2;background:linear-gradient(rgba(255,255,255,.95),#e6e1fa);box-shadow:0 -6px 18px rgba(120,110,210,.22),inset 0 2px 0 #fff}
-#tMain{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 #todo #tNav .ntab{flex:1;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;background:none;box-shadow:none;border-radius:0;transform:none;transition:transform .15s cubic-bezier(.2,1.5,.4,1);position:relative}
 #todo #tNav .ntab img{display:block;width:min(15.2vw,62px);height:auto;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(110,100,200,.25))}
 #todo #tNav .ntab.act{flex:1;transform:translateY(-14px) scale(1.1);padding:0;background:none;border:0;box-shadow:none}
 #todo #tNav .ntab[data-tab="shop"] img{width:min(18.2vw,72px);margin-bottom:-2px}
+#tNav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));height:84px;padding:0 12px 8px;border-radius:38px;border:3px solid #bdb6f2;box-sizing:border-box;overflow:visible}
+#todo #tNav .ntab.act{display:none}
+#todo #tNav .ntab img{width:min(18vw,74px)}
+#todo #tNav .ntab[data-tab="shop"] img{width:min(19.5vw,80px);margin-bottom:-2px}
+#todo #tNav .ntab[data-tab="home"] img{width:min(17.5vw,72px)}
 #todo #tNav .ntab:active{transform:scale(.92)}
 #todo #tNav .ntab.act:active{transform:translateY(-12px) scale(1.04)}
 /* ===== ホーム画面に追加の案内(ブラウザで開いているとき) ===== */
@@ -414,6 +420,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 function fitApp(){ const app = document.getElementById("app"); app.style.height = ""; app.style.bottom = ""; }
 fitApp(); window.addEventListener("resize", fitApp); window.addEventListener("orientationchange", () => setTimeout(fitApp, 250));
 const $ = id => document.getElementById(id);
+(function(){ const f = el => { el.dataset.len = String((el.textContent || "").length); }; ["mgScoreNum","mgBestNum","mgOScore","mgOBest","mgSBest"].forEach(id => { const el = document.getElementById(id); if (!el) return; f(el); new MutationObserver(() => f(el)).observe(el, {childList:true, characterData:true, subtree:true}); }); })();
 
 /* ===== キャラ(ホームに表示する子)。買い物で増やすときはここに足す ===== */
 const CHARAS = { default: { name: "default", img: "default.webp" } };
@@ -851,7 +858,7 @@ function mgFlap(){
   if (MG.state === "ready") { mgSetState("play"); MG.vy = MGC.FLAP; MG.jumpT = .2; mgSpawn(MG.W + 30); sfxFlap(); return; }
   if (MG.state === "play") { MG.vy = MGC.FLAP; MG.jumpT = .2; sfxFlap(); }
 }
-const mgLand = Array.from({length:3}, (_, i) => { const im = new Image(); im.src = "mg-land-" + (i + 1) + ".webp"; return im; });
+const mgLand = Array.from({length:5}, (_, i) => { const im = new Image(); im.src = "mg-land-" + (i + 1) + ".webp"; return im; });
 function mgDie(ground){
   MG.state = "dead"; MG.deadT = 0; MG.flash = 1; sfxHit(ground ? .45 : .8);
   MG.landIdx = Math.floor(Math.random() * mgLand.length); MG.landed = !!ground; MG.landT = 0;   // 落ちたときの姿(ランダム)
@@ -896,7 +903,7 @@ function mgDraw(dt){
     const im = mgLand[MG.landIdx || 0];
     if (im.complete && im.naturalWidth) { const w = 118, h = im.naturalHeight * w / im.naturalWidth, pop = Math.min(1, MG.landT / .18), k = 1 + .12 * Math.sin(pop * Math.PI); g.save(); g.translate(MG.bx, 640 - MGC.GROUND + 8); g.scale(k, k); g.drawImage(im, -w / 2, -h, w, h); g.restore(); }
   } else if (MG.state !== "idle" && MG.state !== "over" && mgFly.complete && mgFly.naturalWidth) {
-    const k = 82 / mgFly.naturalWidth, im = (MG.jumpT > 0 && mgJump.complete && mgJump.naturalWidth) ? mgJump : mgFly, w = im.naturalWidth * k, h = im.naturalHeight * k;
+    const k = 74 / mgFly.naturalWidth, im = (MG.jumpT > 0 && mgJump.complete && mgJump.naturalWidth) ? mgJump : mgFly, w = im.naturalWidth * k, h = im.naturalHeight * k;
     MG.jumpT = Math.max(0, MG.jumpT - dt); g.save(); g.translate(MG.bx, MG.by); g.rotate(im === mgJump ? MG.rot * .5 : MG.rot); g.drawImage(im, -w / 2, -h / 2 - 2, w, h); g.restore();
   }
   if (MG.flash > 0) { MG.flash = Math.max(0, MG.flash - dt * 3); $("mgFlash").style.opacity = MG.flash * .7; }
@@ -932,7 +939,7 @@ $("mgPTop").addEventListener("click", closeMg);
 document.addEventListener("visibilitychange", () => { if (document.hidden && MG.open && (MG.state === "play" || MG.state === "count")) { if (MG.state === "play") MG.prev = "play"; clearTimeout(MG.cdT); mgSetState("paused"); } });
 
 /* 先読み(切り替え時に画像が遅れて出ないように) */
-["home-bg.jpg", "install-guide.webp", "ui-rw-head.webp", "ui-rw-1.webp", "ui-rw-2.webp", "ui-rw-3.webp", "ui-nav-home.webp", "ui-nav-todo.webp", "ui-nav-game.webp", "ui-nav-shop.webp", "shop-head.webp", "shop-tab1.webp", "shop-tab2.webp", "shop-tab3.webp", "shop-tab4.webp", "shop-bag.webp", "mg-land-1.webp", "mg-land-2.webp", "mg-land-3.webp", "shop-bg.webp", "chara-th-default.webp", "chara-th-fuyu.webp", "chara-th-shogatsu.webp", "chara-th-sou.webp", "chara-fuyu.webp", "chara-shogatsu.webp", "chara-sou.webp", "ui-nav-set.webp", "default.webp", "mg-fly.webp", "mg-jump.webp", "mg-fall.webp", "mg-bottles.webp", "mg-face-1.webp", "mg-face-2.webp", "mg-face-3.webp", "mg-face-4.webp", "mg-face-5.webp", "mg-face-6.webp", "hud.webp", "btn-todo.webp", "btn-tiktok.webp", "btn-game.webp", "btn-shop.webp", "btn-set.webp"].forEach(src => { const i = new Image(); i.src = src; });
+["home-bg.jpg", "install-guide.webp", "ui-rw-head.webp", "ui-rw-1.webp", "ui-rw-2.webp", "ui-rw-3.webp", "ui-nav-home.webp", "ui-nav-todo.webp", "ui-nav-game.webp", "ui-nav-shop.webp", "shop-head.webp", "shop-tab1.webp", "shop-tab2.webp", "shop-tab3.webp", "shop-tab4.webp", "shop-bag.webp", "mg-land-1.webp", "mg-land-2.webp", "mg-land-3.webp", "mg-land-4.webp", "mg-land-5.webp", "shop-bg.webp", "chara-th-default.webp", "chara-th-fuyu.webp", "chara-th-shogatsu.webp", "chara-th-sou.webp", "chara-fuyu.webp", "chara-shogatsu.webp", "chara-sou.webp", "ui-nav-set.webp", "default.webp", "mg-fly.webp", "mg-jump.webp", "mg-fall.webp", "mg-bottles.webp", "mg-face-1.webp", "mg-face-2.webp", "mg-face-3.webp", "mg-face-4.webp", "mg-face-5.webp", "mg-face-6.webp", "hud.webp", "btn-todo.webp", "btn-tiktok.webp", "btn-game.webp", "btn-shop.webp", "btn-set.webp"].forEach(src => { const i = new Image(); i.src = src; });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
