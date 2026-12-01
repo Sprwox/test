@@ -251,6 +251,28 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 #mg.counting #mgCount{display:flex}
 #mgVer{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));text-align:center;font-size:11px;font-weight:700;color:#7a7fd0;opacity:.55;display:none;pointer-events:none}
 #mg.st-start #mgVer{display:block}
+#setg{z-index:12;display:none;flex-direction:column;background:linear-gradient(#bed2fe,#d3d6fb 45%,#e8e1fb);color:#4b4fa0;opacity:0;transform:scale(.97);transition:opacity .25s ease,transform .35s cubic-bezier(.2,1.3,.4,1);overflow:hidden}
+#setg.open{display:flex}
+#setg.on{opacity:1;transform:none}
+#setg button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-appearance:none;appearance:none;transition:transform .1s ease}
+#setg button:active{transform:scale(.95)}
+#setg .ic{width:22px;height:22px;display:block}
+#gHead{flex:none;display:flex;align-items:flex-start;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top,0px)) 12px 0 14px}
+#gTitle{width:min(34vw,140px);height:auto;filter:drop-shadow(0 4px 6px rgba(90,100,170,.25))}
+#gMain{flex:1;min-height:0;overflow-y:auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.gcard{padding:16px 18px 18px;border-radius:26px;background:linear-gradient(#fff,rgba(246,244,255,.94));border:2px solid rgba(170,160,238,.5);box-shadow:0 6px 16px rgba(120,110,200,.18)}
+.gcard h3{margin:0 0 10px;font-size:18px;font-weight:800;color:#5560c8}
+.grow{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.gl{font-size:17px;font-weight:800}
+.sw{position:relative;width:58px;height:34px;border-radius:999px!important;background:#cfcbe6!important;box-shadow:inset 0 2px 4px rgba(90,80,170,.25);transition:background .2s!important}
+.sw i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(90,80,170,.35);transition:transform .2s}
+.sw[aria-checked="true"]{background:linear-gradient(#9cc2ff,#7a8cf0)!important}
+.sw[aria-checked="true"] i{transform:translateX(24px)}
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:999px;margin:12px 0 14px;background:linear-gradient(90deg,#8aa6ff var(--p,70%),#dcd8f2 var(--p,70%));outline:none}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #7a8cf0;box-shadow:0 2px 6px rgba(90,80,170,.35)}
+.rng:disabled{opacity:.4}
+.gbtn{width:100%;font-weight:800!important;text-shadow:0 1px 2px rgba(150,60,110,.4);padding:14px 0;border-radius:999px!important;font-size:17px;font-weight:800;color:#fff!important;background:linear-gradient(#f8b9d6,#e98cb9)!important;border:3px solid #fff!important;box-shadow:0 5px 0 #c9709c,0 8px 14px rgba(200,110,160,.3)}
+.gver{text-align:center;font-size:12px;font-weight:700;color:#7a7fd0;opacity:.6}
 #mgSpeed{position:absolute;left:0;right:0;top:27%;text-align:center;font-size:40px;font-weight:800;letter-spacing:.04em;color:#fff;text-shadow:0 4px 0 rgba(255,120,170,.8),0 0 18px rgba(255,150,190,.8);pointer-events:none;opacity:0;z-index:5}
 #mgSpeed.pop{animation:spPop 1.1s ease-out}
 @keyframes spPop{0%{transform:scale(1.5);opacity:0}15%{transform:scale(1);opacity:.95}70%{opacity:.95}100%{transform:translateY(-14px) scale(.95);opacity:0}}
@@ -360,7 +382,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
     </div>
     <div id="mgCount"></div>
     <div id="mgSpeed">SPEED UP!</div>
-    <div id="mgVer">ver 25</div>
+    <div id="mgVer">ver 26</div>
     <div id="mgFlash"></div>
   </div>
   <div id="shop" class="screen">
@@ -387,6 +409,26 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
       </div>
     </section>
     <div id="sToast"></div>
+  </div>
+  <div id="setg" class="screen">
+    <header id="gHead">
+      <img id="gTitle" src="ui-nav-set.webp" alt="設定">
+      <button class="xbtn" id="gClose" aria-label="閉じる"><svg class="ic"><use href="#i-x"/></svg></button>
+    </header>
+    <main id="gMain">
+      <section class="gcard">
+        <h3>おと</h3>
+        <div class="grow"><span class="gl">BGM</span><button class="sw" id="swBgm" role="switch" aria-checked="true" aria-label="BGM"><i></i></button></div>
+        <input class="rng" id="rgBgm" type="range" min="0" max="100" step="5" aria-label="BGMの音量">
+        <div class="grow"><span class="gl">こうかおん</span><button class="sw" id="swSfx" role="switch" aria-checked="true" aria-label="効果音"><i></i></button></div>
+        <input class="rng" id="rgSfx" type="range" min="0" max="100" step="5" aria-label="効果音の音量">
+      </section>
+      <section class="gcard">
+        <h3>そのほか</h3>
+        <button class="gbtn" id="gTitleBtn">スタート画面にもどる</button>
+      </section>
+      <div class="gver">ver 26</div>
+    </main>
   </div>
   <div id="guide"><div id="guideCard"><img src="install-guide.webp" alt="ブラウザで開いている場合は、共有のホーム画面に追加をしてから遊んでね"><button id="guideOk" aria-label="OK"></button></div></div>
   <div id="todo" class="screen">
@@ -542,7 +584,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) tick
 /* ===== ホームのボタン(中身はこれから) ===== */
 let toastT;
 function say(t){ const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 1500); }
-document.querySelectorAll(".hbtn").forEach(b => b.addEventListener("click", () => b.dataset.name === "Todo" ? openTodo() : b.dataset.name === "ミニゲーム" ? openMg() : b.dataset.name === "買い物" ? openShop() : say(b.dataset.name + "は、まだ準備中だよ")));
+document.querySelectorAll(".hbtn").forEach(b => b.addEventListener("click", () => b.dataset.name === "Todo" ? openTodo() : b.dataset.name === "ミニゲーム" ? openMg() : b.dataset.name === "買い物" ? openShop() : b.dataset.name === "設定" ? openSet() : say(b.dataset.name + "は、まだ準備中だよ")));
 
 /* ===== Todo(タスク管理 + ミッション) ===== */
 const TKEY = "mineral-todo-v1";
@@ -664,6 +706,37 @@ $("tList").addEventListener("click", e => {
 });
 $("nodes").addEventListener("click", e => { const b = e.target.closest("[data-claim]"); if (b) claim(Number(b.dataset.claim)); });
 
+
+/* ===== 設定(音・スタート画面にもどる) ===== */
+const SETKEY = "mineral-set-v1";
+let SET = {bgmOn:true, bgmVol:.7, sfxOn:true, sfxVol:.8};
+try { const o = JSON.parse(localStorage.getItem(SETKEY)); if (o) SET = Object.assign(SET, o); } catch(e) {}
+const saveSet = () => { try { localStorage.setItem(SETKEY, JSON.stringify(SET)); } catch(e) {} };
+function applyAudioSet(){
+  AUD.bgmVol = SET.bgmOn ? SET.bgmVol : 0; AUD.sfxVol = SET.sfxOn ? SET.sfxVol : 0;
+  if (AUD.bgmGain) AUD.bgmGain.gain.value = AUD.bgmVol; if (AUD.sfxGain) AUD.sfxGain.gain.value = AUD.sfxVol;
+  if (AUD.bgmVol <= 0) { if (AUD.bgm) AUD.bgm.pause(); if (AUD.mgbgm) AUD.mgbgm.pause(); } else if (AUD.started) playBgm();
+}
+function renderSet(){
+  [["Bgm","bgm"],["Sfx","sfx"]].forEach(([n, k]) => {
+    const on = SET[k + "On"], v = Math.round(SET[k + "Vol"] * 100), sw = $("sw" + n), rg = $("rg" + n);
+    sw.setAttribute("aria-checked", on ? "true" : "false"); rg.value = v; rg.disabled = !on; rg.style.setProperty("--p", v + "%");
+  });
+}
+[["Bgm","bgm"],["Sfx","sfx"]].forEach(([n, k]) => {
+  $("sw" + n).addEventListener("click", () => { SET[k + "On"] = !SET[k + "On"]; saveSet(); renderSet(); applyAudioSet(); if (k === "sfx" && SET.sfxOn) chime("small"); });
+  $("rg" + n).addEventListener("input", e => { SET[k + "Vol"] = Number(e.target.value) / 100; e.target.style.setProperty("--p", e.target.value + "%"); applyAudioSet(); });
+  $("rg" + n).addEventListener("change", () => { saveSet(); if (k === "sfx") chime("small"); });
+});
+applyAudioSet(); renderSet();
+function openSet(){ renderSet(); const el = $("setg"); el.classList.add("open"); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on"))); }
+function closeSet(){ const el = $("setg"); el.classList.remove("on"); setTimeout(() => el.classList.remove("open"), 300); }
+$("gClose").addEventListener("click", closeSet);
+$("gTitleBtn").addEventListener("click", () => {
+  closeSet(); if (AUD.bgm) AUD.bgm.pause(); if (AUD.mgbgm) AUD.mgbgm.pause();
+  const t = $("title"); t.style.display = ""; void t.offsetWidth; t.classList.remove("out"); $("home").classList.remove("show"); started = false;
+});
+
 /* 開く・閉じる・下のタブ */
 function openTodo(){
   rollDay(); renderTodo(); $("tMain").scrollTop = 0;
@@ -676,7 +749,7 @@ document.querySelectorAll("#tNav .ntab").forEach(b => b.addEventListener("click"
   if (k === "home") closeTodo();
   else if (k === "game") { closeTodo(); setTimeout(openMg, 200); }
   else if (k === "shop") { closeTodo(); setTimeout(openShop, 200); }
-  else if (k !== "todo") tsay("設定は、まだ準備中だよ");
+  else if (k === "set") { closeTodo(); setTimeout(openSet, 200); }
 }));
 setInterval(() => { if ($("todo").classList.contains("open")) { const d = T.day; rollDay(); if (d !== T.day) renderTodo(); } }, 60000);
 
