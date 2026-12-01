@@ -173,7 +173,8 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 #sheetInput{width:100%;font:inherit;font-size:18px;font-weight:500;padding:12px 14px;border-radius:18px;border:3px solid #b9b4ec;background:#fff;color:#4b4fa0;outline:none;-webkit-user-select:text;user-select:text;-webkit-appearance:none}
 #sheetInput.shake{animation:shake .4s}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
-.chips{display:flex;gap:8px;margin:12px 0}
+#todo .addbtn.full{filter:grayscale(.55) brightness(1.05);opacity:.7}
+#todo .mbadge{position:absolute;right:1%;bottom:11%;min-width:52px;padding:5px 10px 4px;border-radius:999px;background:linear-gradient(#fff,#ece8ff);border:2.5px solid #b3aaf0;color:#5560c8;font-weight:800;font-size:16px;line-height:1.2;text-align:center;box-shadow:0 2px 5px rgba(110,100,200,.3);pointer-events:none}
 #todo .chip{flex:1;padding:8px 0;border-radius:999px;border:3px solid #c7c4de;background:#fff;font-weight:800;color:#6a70c8;display:flex;align-items:center;justify-content:center;gap:4px}
 #todo .chip .ic{width:20px;height:20px}
 #todo .chip.on{background:linear-gradient(#fff2b8,#ffd54a);border-color:#f0a92b;color:#8a5a00}
@@ -233,7 +234,16 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 .go1{color:#6ec3ff}
 .go2{color:#ff9ccb;margin-top:-6px}
 .mgres{display:flex;align-items:center;gap:8px;width:100%;max-width:420px;justify-content:center}
-.mgfall{width:52%;max-width:210px;height:auto;filter:drop-shadow(0 6px 8px rgba(100,110,200,.25))}
+
+#mgScoreNum::after,#mgBestNum::after,#mgOScore::after,#mgOBest::after{content:"m";font-size:.5em;margin-left:2px;opacity:.85}
+.mgrec{display:flex;align-items:baseline;gap:6px;padding:6px 22px;border-radius:999px;background:linear-gradient(rgba(255,255,255,.92),rgba(222,232,255,.88));border:3px solid #fff;box-shadow:0 4px 10px rgba(100,120,210,.22);color:#7a72d8;font-weight:800}
+.mgrec span{font-size:15px}.mgrec b{font-size:30px;line-height:1}.mgrec i{font-style:normal;font-size:16px}
+.mgrule{font-size:13px;font-weight:800;color:#7a80d0;margin-top:-6px}
+#mgCount{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:150px;font-weight:800;color:#fff;text-shadow:0 5px 0 rgba(120,110,220,.55),0 0 28px rgba(110,120,230,.7);pointer-events:none;z-index:6}
+#mg.counting #mgCount{display:flex}
+#mgCount.pop{animation:cdPop .9s ease-out}
+@keyframes cdPop{0%{transform:scale(1.7);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.8);opacity:.2}}
+.mgfall{width:66%;max-width:270px;height:auto;filter:drop-shadow(0 6px 8px rgba(100,110,200,.25))}
 .mgpills{display:flex;flex-direction:column;gap:10px;flex:1}
 .hp.big{width:100%;padding:8px 14px 6px;position:relative}
 .hp.big b{font-size:40px}
@@ -308,12 +318,14 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
       <img class="mglogo" src="logo.webp" alt="みんなのミネラル石けん部">
       <div class="mgtag">✧ ミニゲーム ✧</div>
       <div class="mgrow"><img class="mgchar" id="mgChar" src="mg-face-1.webp" alt=""><div class="mgbub">シャボン玉をよけて<br>どこまでいけるかな？<span>♥</span></div></div>
+      <div class="mgrec"><span>きろく</span><b id="mgSBest">0</b><i>m</i></div>
+      <div class="mgrule">10m すすむごとに ★1こ もらえるよ</div>
       <button class="mgbtn purple" id="mgGo"><svg class="ic"><use href="#g-play"/></svg>スタート</button>
     </div>
     <div id="mgOver" class="mgp">
       <div class="mgover"><span class="go1">GAME</span><span class="go2">OVER</span></div>
       <div class="mgres">
-        <img class="mgfall" src="mg-fall.webp" alt="">
+        <img class="mgfall" id="mgFallImg" src="mg-land-1.webp" alt="">
         <div class="mgpills"><div class="hp big"><small>SCORE</small><b id="mgOScore">0</b></div><div class="hp big"><small>BEST<svg class="ic"><use href="#g-crown"/></svg></small><b id="mgOBest">0</b><i id="mgNew">NEW!</i></div></div>
       </div>
       <div id="mgEarn"></div>
@@ -324,6 +336,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
       <div class="mgpt">ひとやすみ</div>
       <div class="mgbtns"><button class="mgbtn lav" id="mgPTop"><svg class="ic"><use href="#i-home"/></svg>TOPへ</button><button class="mgbtn purple" id="mgResume"><svg class="ic"><use href="#g-play"/></svg>つづける</button></div>
     </div>
+    <div id="mgCount"></div>
     <div id="mgFlash"></div>
   </div>
   <div id="shop" class="screen">
@@ -383,11 +396,6 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
     <div id="sheetWrap"><div class="sheet">
       <h3 id="sheetTitle">タスクを追加</h3>
       <input id="sheetInput" maxlength="40" placeholder="やることを入力" autocomplete="off">
-      <div class="chips" id="chips">
-        <button class="chip" data-star="10"><svg class="ic"><use href="#i-star"/></svg>+10</button>
-        <button class="chip" data-star="20"><svg class="ic"><use href="#i-star"/></svg>+20</button>
-        <button class="chip" data-star="30"><svg class="ic"><use href="#i-star"/></svg>+30</button>
-      </div>
       <div class="sbtns"><button id="sheetCancel">やめる</button><button id="sheetDel">削除</button><button id="sheetOk">追加</button></div>
     </div></div>
     <div id="ttoast"></div>
@@ -512,10 +520,11 @@ document.querySelectorAll(".hbtn").forEach(b => b.addEventListener("click", () =
 /* ===== Todo(タスク管理 + ミッション) ===== */
 const TKEY = "mineral-todo-v1";
 const MISSIONS = [   // 今日のタスクを n 個完了すると受け取れる報酬
-  {n:1, kind:"stars",  v:10, label:"1個"},
-  {n:2, kind:"stars",  v:20, label:"2個"},
-  {n:3, kind:"stars",  v:50, label:"3個"}
+  {n:1, kind:"stars",  v:1,  label:"1個"},
+  {n:2, kind:"stars",  v:2,  label:"2個"},
+  {n:3, kind:"stars",  v:5,  label:"3個"}
 ];
+const TASK_STAR = 1, MAX_TASKS = 5;   // 1タスクでもらえる★ / 1日のタスクの上限
 const pad2 = n => String(n).padStart(2, "0");
 const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); };
 let T = (() => { try { const o = JSON.parse(localStorage.getItem(TKEY)); if (o && Array.isArray(o.tasks)) return o; } catch(e) {} return {tasks:[], stars:0, day:todayStr(), count:0, claimed:{}}; })();
@@ -526,7 +535,7 @@ function rollDay(){   // 日付が変わったら、完了済みを片づけて�
   if (T.day !== t) { T.tasks = T.tasks.filter(x => !x.done); T.day = t; T.count = 0; T.claimed = {}; saveT(); }
 }
 const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let newId = null, editId = null, pickStars = 10, delArmed = false, ttoastT, delT;
+let newId = null, editId = null, delArmed = false, ttoastT, delT;
 function disarmDel(){ delArmed = false; clearTimeout(delT); $("sheetDel").textContent = "削除"; document.querySelector(".sbtns").classList.remove("arm"); }
 
 function tsay(t){ const el = $("ttoast"); el.textContent = t; el.classList.add("show"); clearTimeout(ttoastT); ttoastT = setTimeout(() => el.classList.remove("show"), 1700); }
@@ -559,27 +568,27 @@ function renderTodo(){
     '<div class="trow' + (t.done ? " done" : "") + (t.id === newId ? " new" : "") + '" data-id="' + t.id + '">' +
     '<button class="chk" data-act="toggle" aria-label="完了"><svg class="ic"><use href="#i-check"/></svg></button>' +
     '<button class="ttxt" data-act="edit">' + esc(t.text) + '</button>' +
-    '<span class="rew"><svg class="ic"><use href="#i-star"/></svg>+' + t.stars + '</span>' +
+    '<span class="rew"><svg class="ic"><use href="#i-star"/></svg>+' + TASK_STAR + '</span>' +
     '<button class="chev" data-act="edit" aria-label="編集"><svg class="ic"><use href="#i-chev"/></svg></button></div>').join("")
     : '<div class="empty">まだタスクがないよ<br>「タスクを追加」から作ってみよう</div>';
   newId = null;
-  $("starNum").textContent = T.stars;
+  $("starNum").textContent = T.stars; $("tAdd").classList.toggle("full", T.tasks.length >= MAX_TASKS);
   $("trackFill").style.width = (Math.min(Math.max(T.count - 1, 0), 2) / 2 * 100) + "%";
   $("nodes").innerHTML = MISSIONS.map(m => {
     const got = !!T.claimed[m.n], ready = !got && T.count >= m.n;
     const icon = '<img src="ui-rw-' + m.n + '.webp" alt="">';
-    return '<div class="node' + (got ? " got" : ready ? " ready" : "") + '"><button class="nbub" data-claim="' + m.n + '" aria-label="報酬">' + icon +
+    return '<div class="node' + (got ? " got" : ready ? " ready" : "") + '"><button class="nbub" data-claim="' + m.n + '" aria-label="報酬">' + icon + '<span class="mbadge">×' + m.v + '</span>' +
       (got ? '<span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>' : "") + '</button><div class="nlab">' + (ready ? "うけとる！" : m.label) + '</div></div>';
   }).join("");
 }
 function toggleTask(id){
   const t = T.tasks.find(x => x.id === id); if (!t) return;
   const before = T.count; t.done = !t.done;
-  if (t.done) { T.stars += t.stars; T.count++; } else { T.stars = Math.max(0, T.stars - t.stars); T.count = Math.max(0, T.count - 1); }
+  if (t.done) { T.stars += TASK_STAR; T.count++; } else { T.stars = Math.max(0, T.stars - TASK_STAR); T.count = Math.max(0, T.count - 1); }
   saveT(); renderTodo();
   const chk = document.querySelector('.trow[data-id="' + id + '"] .chk');
   if (t.done && chk) {
-    chk.classList.add("pop"); burst(chk); floatTxt(chk, "+" + t.stars + "★"); chime("small"); popPill();
+    chk.classList.add("pop"); burst(chk); floatTxt(chk, "+" + TASK_STAR + "★"); chime("small"); popPill();
     if (MISSIONS.some(m => before < m.n && T.count >= m.n && !T.claimed[m.n])) setTimeout(() => { chime("big"); tsay("報酬が受け取れるよ！"); }, 380);
   }
 }
@@ -594,25 +603,22 @@ function claim(n){
 }
 
 /* 追加・編集シート */
-function updateChips(){ document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("on", Number(c.dataset.star) === pickStars)); }
 function openSheet(id){
   editId = id || null; disarmDel(); const t = id && T.tasks.find(x => x.id === id);
   $("sheetTitle").textContent = t ? "タスクを編集" : "タスクを追加";
-  $("sheetInput").value = t ? t.text : ""; pickStars = t ? t.stars : 10; updateChips();
+  $("sheetInput").value = t ? t.text : "";
   $("sheetDel").style.display = t ? "" : "none"; $("sheetDel").textContent = "削除"; $("sheetOk").textContent = t ? "保存" : "追加";
-  $("chips").style.display = t && t.done ? "none" : "";   // 完了済みは★を変えられない
   $("sheetWrap").classList.add("on");
 }
 function closeSheet(){ disarmDel(); $("sheetWrap").classList.remove("on"); $("sheetInput").blur(); }
-$("tAdd").addEventListener("click", () => { if (T.tasks.length >= 50) { tsay("タスクは50個までだよ"); return; } openSheet(null); setTimeout(() => $("sheetInput").focus(), 380); });
-$("chips").addEventListener("click", e => { const c = e.target.closest("[data-star]"); if (c) { pickStars = Number(c.dataset.star); updateChips(); } });
+$("tAdd").addEventListener("click", () => { if (T.tasks.length >= MAX_TASKS) { tsay("1日のタスクは" + MAX_TASKS + "個までだよ"); return; } openSheet(null); setTimeout(() => $("sheetInput").focus(), 380); });
 $("sheetCancel").addEventListener("click", closeSheet);
 $("sheetWrap").addEventListener("click", e => { if (e.target === $("sheetWrap")) closeSheet(); });
 $("sheetOk").addEventListener("click", () => {
   const text = $("sheetInput").value.trim();
   if (!text) { const i = $("sheetInput"); i.classList.remove("shake"); void i.offsetWidth; i.classList.add("shake"); tsay("タスクの名前を入れてね"); return; }
-  if (editId) { const t = T.tasks.find(x => x.id === editId); if (t) { t.text = text; if (!t.done) t.stars = pickStars; } }
-  else { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5); T.tasks.push({id, text, stars:pickStars, done:false}); newId = id; chime("small"); }
+  if (editId) { const t = T.tasks.find(x => x.id === editId); if (t) t.text = text; }
+  else { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5); T.tasks.push({id, text, done:false}); newId = id; chime("small"); }
   saveT(); closeSheet(); renderTodo();
 });
 $("sheetDel").addEventListener("click", () => {
@@ -709,7 +715,7 @@ applyEquipped();
 
 /* ===== ミニゲーム(シャボン玉をよけて、どこまでいけるかな？) ===== */
 const MGK = "mineral-flappy-best";
-const MG_STAR = 2;   // ミニゲーム: スコア1点につき★いくつ(ここで調整)
+const MG_STAR_EVERY = 10;   // ミニゲーム: 何m(=瓶を何本こえたら)で★1こ(ここで調整)
 const MGC = {G:1650, FLAP:-470, SPEED:150, GAP:180, PW:66, SPACE:208, GROUND:74, R:13};   // 重力・ジャンプ・速さ・すき間・瓶の幅・間隔・地面の高さ・当たりの半径
 const MG = {jumpT:0, open:false, state:"idle", prev:"play", W:360, S:1, t:0, last:0, raf:0, bx:100, by:300, vy:0, rot:0, pipes:[], score:0, best:0, isNew:false, spd:.45, deadT:0, flash:0, ctx:null, overShown:false};
 try { MG.best = Number(localStorage.getItem(MGK)) || 0; } catch(e) {}
@@ -821,29 +827,31 @@ function mgHit(){
 /* 音(ふわっとしたやさしい音) */
 function sfxFlap(){ if (playSfx("jump", .7)) return; if (!AUD.ctx || AUD.sfxVol <= 0) return; const t = AUD.ctx.currentTime; tone(t, 420, 780, 0.1, 0.13, "sine"); noiseHit(t, 0.03, "highpass", 3200, 0.05); }
 function sfxScore(){ if (!AUD.ctx || AUD.sfxVol <= 0) return; const t = AUD.ctx.currentTime; tone(t, 880, 1180, 0.1, 0.14, "sine"); tone(t + 0.07, 1320, 1330, 0.16, 0.12, "sine"); }
-function sfxHit(){ if (playSfx("hit", .8)) return; if (!AUD.ctx || AUD.sfxVol <= 0) return; const t = AUD.ctx.currentTime; noiseHit(t, 0.14, "lowpass", 900, 0.5); tone(t, 260, 70, 0.28, 0.3, "triangle"); }
+function sfxHit(v){ if (playSfx("hit", v || .8)) return; if (!AUD.ctx || AUD.sfxVol <= 0) return; const t = AUD.ctx.currentTime; noiseHit(t, 0.14, "lowpass", 900, 0.5); tone(t, 260, 70, 0.28, 0.3, "triangle"); }
 
 /* 進行 */
-function mgSetState(st){ if (st === "idle") $("mgChar").src = pickFace(); if (st === "paused") $("mgPFace").src = pickFace(); MG.state = st; const el = $("mg"); el.classList.remove("st-start", "st-over", "st-pause", "ready", "hud"); if (st === "idle") el.classList.add("st-start"); if (st === "over") el.classList.add("st-over"); if (st === "paused") el.classList.add("st-pause", "hud"); if (st === "ready") el.classList.add("ready", "hud"); if (st === "play" || st === "dead") el.classList.add("hud"); }
-function mgReset(){ MG.bx = Math.min(110, MG.W * .3); MG.by = 300; MG.vy = 0; MG.rot = 0; MG.pipes = []; MG.score = 0; MG.isNew = false; MG.deadT = 0; MG.grace = 0; MG.overShown = false; $("mgScoreNum").textContent = 0; $("mgBestNum").textContent = MG.best; }
+function mgSetState(st){ if (st === "idle") $("mgChar").src = pickFace(); if (st === "paused") $("mgPFace").src = pickFace(); MG.state = st; const el = $("mg"); el.classList.remove("st-start", "st-over", "st-pause", "ready", "hud", "counting"); if (st === "count") el.classList.add("hud", "counting"); if (st === "idle") el.classList.add("st-start"); if (st === "over") el.classList.add("st-over"); if (st === "paused") el.classList.add("st-pause", "hud"); if (st === "ready") el.classList.add("ready", "hud"); if (st === "play" || st === "dead") el.classList.add("hud"); }
+function mgReset(){ MG.bx = Math.min(110, MG.W * .3); MG.by = 300; MG.vy = 0; MG.rot = 0; MG.pipes = []; MG.score = 0; MG.isNew = false; MG.deadT = 0; MG.grace = 0; MG.overShown = false; MG.landed = false; MG.landT = 0; $("mgSBest").textContent = MG.best; $("mgScoreNum").textContent = 0; $("mgBestNum").textContent = MG.best; }
 function mgSpawn(x){ const lo = 130, hi = 640 - MGC.GROUND - 130; MG.pipes.push({x, gapY:rnd(lo, hi), passed:false, vt:Math.floor(rnd(0, 5)), vb:Math.floor(rnd(0, 5))}); }
 function mgFlap(){
   if (!MG.open) return;
   if (MG.state === "ready") { mgSetState("play"); MG.vy = MGC.FLAP; MG.jumpT = .2; mgSpawn(MG.W + 30); sfxFlap(); return; }
   if (MG.state === "play") { MG.vy = MGC.FLAP; MG.jumpT = .2; sfxFlap(); }
 }
-function mgDie(){
-  MG.state = "dead"; MG.deadT = 0; MG.flash = 1; sfxHit();
+const mgLand = Array.from({length:5}, (_, i) => { const im = new Image(); im.src = "mg-land-" + (i + 1) + ".webp"; return im; });
+function mgDie(ground){
+  MG.state = "dead"; MG.deadT = 0; MG.flash = 1; sfxHit(ground ? .45 : .8);
+  MG.landIdx = Math.floor(Math.random() * mgLand.length); MG.landed = !!ground; MG.landT = 0;   // 落ちたときの姿(ランダム)
   if (MG.score > MG.best) { MG.best = MG.score; MG.isNew = true; try { localStorage.setItem(MGK, String(MG.best)); } catch(e) {} }
 }
 function mgOver(){
-  MG.overShown = true; MG.earn = MG.score * MG_STAR; if (MG.earn > 0) { T.stars += MG.earn; saveT(); } $("mgEarn").textContent = MG.earn > 0 ? "★ +" + MG.earn + " ゲット！" : "まだ★は もらえないよ"; $("mgOScore").textContent = MG.score; $("mgOBest").textContent = MG.best; $("mgNew").classList.toggle("on", MG.isNew); mgSetState("over");
+  MG.overShown = true; MG.earn = Math.floor(MG.score / MG_STAR_EVERY); if (MG.earn > 0) { T.stars += MG.earn; saveT(); } $("mgEarn").textContent = MG.earn > 0 ? "★ +" + MG.earn + " ゲット！" : "10mごとに ★1こ もらえるよ"; $("mgFallImg").src = mgLand[MG.landIdx || 0].src; $("mgOScore").textContent = MG.score; $("mgOBest").textContent = MG.best; $("mgNew").classList.toggle("on", MG.isNew); mgSetState("over");
 }
 function mgStep(dt){
   MG.t += dt;
   if (MG.state === "idle") { MG.spd = .45; MG.by = 300; return; }
   if (MG.state === "ready") { MG.spd = .5; MG.by = 300 + Math.sin(MG.t * 4) * 8; MG.rot = 0; return; }
-  if (MG.state === "paused" || MG.state === "over") { MG.spd = 0; return; }
+  if (MG.state === "paused" || MG.state === "over" || MG.state === "count") { MG.spd = 0; return; }
   if (MG.grace > 0) { MG.grace -= dt; MG.spd = .3; return; }   // 再開直後は少し止まる
   const gt = 640 - MGC.GROUND;
   MG.vy += MGC.G * dt; MG.by += MG.vy * dt; MG.rot = clampN(MG.vy / 700, -.45, 1.1);
@@ -854,12 +862,13 @@ function mgStep(dt){
     while (MG.pipes.length && MG.pipes[0].x < -MGC.PW - 40) MG.pipes.shift();
     for (const p of MG.pipes) if (!p.passed && p.x + MGC.PW < MG.bx - MGC.R) { p.passed = true; MG.score++; $("mgScoreNum").textContent = MG.score; sfxScore(); }
     if (MG.by < MGC.R) { MG.by = MGC.R; if (MG.vy < 0) MG.vy = 0; }
-    if (MG.by + MGC.R > gt) { MG.by = gt - MGC.R; mgDie(); }
+    if (MG.by + MGC.R > gt) { MG.by = gt - MGC.R; mgDie(true); }
     else if (mgHit()) mgDie();
   } else {   // dead: 地面まで落ちる
     MG.spd = 0; MG.deadT += dt;
-    if (MG.by + MGC.R >= gt) { MG.by = gt - MGC.R; MG.vy = 0; }
-    if (MG.deadT > .85 && !MG.overShown) mgOver();
+    if (MG.by + MGC.R >= gt) { MG.by = gt - MGC.R; MG.vy = 0; if (!MG.landed) { MG.landed = true; MG.landT = 0; } }
+    if (MG.landed) MG.landT += dt;
+    if (((MG.landed && MG.landT > .9) || MG.deadT > 2.2) && !MG.overShown) mgOver();
   }
 }
 function mgDraw(dt){
@@ -870,7 +879,10 @@ function mgDraw(dt){
     else { capBottle(g, p.x, p.gapY - MGC.GAP / 2, MGC.PW); pumpBottle(g, p.x, p.gapY + MGC.GAP / 2, MGC.PW); }
   }
   mgGround(g, dt);
-  if (MG.state !== "idle" && MG.state !== "over" && mgFly.complete && mgFly.naturalWidth) {
+  if (MG.landed && MG.state === "dead") {   // 地面についた姿
+    const im = mgLand[MG.landIdx || 0];
+    if (im.complete && im.naturalWidth) { const w = 118, h = im.naturalHeight * w / im.naturalWidth, pop = Math.min(1, MG.landT / .18), k = 1 + .12 * Math.sin(pop * Math.PI); g.save(); g.translate(MG.bx, 640 - MGC.GROUND + 8); g.scale(k, k); g.drawImage(im, -w / 2, -h, w, h); g.restore(); }
+  } else if (MG.state !== "idle" && MG.state !== "over" && mgFly.complete && mgFly.naturalWidth) {
     const k = 74 / mgFly.naturalWidth, im = (MG.jumpT > 0 && mgJump.complete && mgJump.naturalWidth) ? mgJump : mgFly, w = im.naturalWidth * k, h = im.naturalHeight * k;
     MG.jumpT = Math.max(0, MG.jumpT - dt); g.save(); g.translate(MG.bx, MG.by); g.rotate(im === mgJump ? MG.rot * .5 : MG.rot); g.drawImage(im, -w / 2, -h / 2 - 2, w, h); g.restore();
   }
@@ -887,19 +899,27 @@ function openMg(){
   MG.last = performance.now(); cancelAnimationFrame(MG.raf); MG.raf = requestAnimationFrame(mgLoop);
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
 }
-function closeMg(){ setScene("home"); const el = $("mg"); el.classList.remove("on"); MG.open = false; cancelAnimationFrame(MG.raf); setTimeout(() => el.classList.remove("open"), 300); }
+function closeMg(){ clearTimeout(MG.cdT); setScene("home"); const el = $("mg"); el.classList.remove("on"); MG.open = false; cancelAnimationFrame(MG.raf); setTimeout(() => el.classList.remove("open"), 300); }
 $("mgCanvas").addEventListener("pointerdown", e => { e.preventDefault(); mgFlap(); });
 $("mgGo").addEventListener("click", () => { mgReset(); mgSetState("ready"); });
 $("mgRetry").addEventListener("click", () => { mgReset(); mgSetState("ready"); });
 $("mgTop").addEventListener("click", closeMg);
 $("mgX").addEventListener("click", closeMg);
 $("mgPause").addEventListener("click", () => { if (MG.state === "play") { MG.prev = "play"; mgSetState("paused"); } else if (MG.state === "ready") { MG.prev = "ready"; mgSetState("paused"); } });
-$("mgResume").addEventListener("click", () => { if (MG.prev === "play") MG.grace = .8; mgSetState(MG.prev); });
+function mgCountdown(next){
+  clearTimeout(MG.cdT); mgSetState("count"); let n = 3; const c = $("mgCount");
+  const tick = () => {
+    if (n <= 0) { c.textContent = ""; if (next === "play") MG.grace = .25; mgSetState(next); return; }
+    c.textContent = n; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); chime("small"); n--; MG.cdT = setTimeout(tick, 1000);
+  };
+  tick();
+}
+$("mgResume").addEventListener("click", () => mgCountdown(MG.prev));
 $("mgPTop").addEventListener("click", closeMg);
-document.addEventListener("visibilitychange", () => { if (document.hidden && MG.open && MG.state === "play") { MG.prev = "play"; mgSetState("paused"); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden && MG.open && (MG.state === "play" || MG.state === "count")) { if (MG.state === "play") MG.prev = "play"; clearTimeout(MG.cdT); mgSetState("paused"); } });
 
 /* 先読み(切り替え時に画像が遅れて出ないように) */
-["home-bg.jpg", "install-guide.webp", "ui-rw-head.webp", "ui-rw-1.webp", "ui-rw-2.webp", "ui-rw-3.webp", "ui-nav-home.webp", "ui-nav-todo.webp", "ui-nav-game.webp", "ui-nav-shop.webp", "shop-head.webp", "shop-tab1.webp", "shop-tab2.webp", "shop-tab3.webp", "shop-tab4.webp", "shop-bag.webp", "shop-bg.webp", "chara-th-default.webp", "chara-th-fuyu.webp", "chara-th-shogatsu.webp", "chara-th-sou.webp", "chara-fuyu.webp", "chara-shogatsu.webp", "chara-sou.webp", "ui-nav-set.webp", "default.webp", "mg-fly.webp", "mg-jump.webp", "mg-fall.webp", "mg-bottles.webp", "mg-face-1.webp", "mg-face-2.webp", "mg-face-3.webp", "mg-face-4.webp", "mg-face-5.webp", "mg-face-6.webp", "hud.webp", "btn-todo.webp", "btn-game.webp", "btn-shop.webp", "btn-set.webp"].forEach(src => { const i = new Image(); i.src = src; });
+["home-bg.jpg", "install-guide.webp", "ui-rw-head.webp", "ui-rw-1.webp", "ui-rw-2.webp", "ui-rw-3.webp", "ui-nav-home.webp", "ui-nav-todo.webp", "ui-nav-game.webp", "ui-nav-shop.webp", "shop-head.webp", "shop-tab1.webp", "shop-tab2.webp", "shop-tab3.webp", "shop-tab4.webp", "shop-bag.webp", "mg-land-1.webp", "mg-land-2.webp", "mg-land-3.webp", "mg-land-4.webp", "mg-land-5.webp", "shop-bg.webp", "chara-th-default.webp", "chara-th-fuyu.webp", "chara-th-shogatsu.webp", "chara-th-sou.webp", "chara-fuyu.webp", "chara-shogatsu.webp", "chara-sou.webp", "ui-nav-set.webp", "default.webp", "mg-fly.webp", "mg-jump.webp", "mg-fall.webp", "mg-bottles.webp", "mg-face-1.webp", "mg-face-2.webp", "mg-face-3.webp", "mg-face-4.webp", "mg-face-5.webp", "mg-face-6.webp", "hud.webp", "btn-todo.webp", "btn-game.webp", "btn-shop.webp", "btn-set.webp"].forEach(src => { const i = new Image(); i.src = src; });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
