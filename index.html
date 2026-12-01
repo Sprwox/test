@@ -739,6 +739,10 @@ applyEquipped();
 /* ===== ミニゲーム(シャボン玉をよけて、どこまでいけるかな？) ===== */
 const MGK = "mineral-flappy-best";
 const MG_STAR_EVERY = 10;   // ミニゲーム: 何m(=瓶を何本こえたら)で★1こ(ここで調整)
+// ===== 難易度の調整はここ =====
+const MGD = {SPEED_UP:.002, SPEED_MAX:1.6, GAP_MIN:140, GAP_SHRINK:.2, JUMP_RATE:.55, JUMP_MIN:110, JUMP_MAX:220};   // 1mごとの加速・最高倍率・すき間の最小値・すき間の縮み方(1mあたり)・大きく上下する確率・その幅
+const mgSpeedMul = () => Math.min(MGD.SPEED_MAX, 1 + MGD.SPEED_UP * MG.score);
+const mgGapNow = () => Math.max(MGD.GAP_MIN, MGC.GAP - MGD.GAP_SHRINK * MG.score);
 const MGC = {G:1650, FLAP:-470, SPEED:150, GAP:180, PW:66, SPACE:208, GROUND:74, R:13};   // 重力・ジャンプ・速さ・すき間・瓶の幅・間隔・地面の高さ・当たりの半径
 const MG = {jumpT:0, open:false, state:"idle", prev:"play", W:360, S:1, t:0, last:0, raf:0, bx:100, by:300, vy:0, rot:0, pipes:[], score:0, best:0, isNew:false, spd:.45, deadT:0, flash:0, ctx:null, overShown:false};
 try { MG.best = Number(localStorage.getItem(MGK)) || 0; } catch(e) {}
@@ -841,7 +845,7 @@ function bottleHit(x, yTip, vi, flip){
 }
 function mgHit(){
   for (const p of MG.pipes) {
-    const top = p.gapY - MGC.GAP / 2, bot = p.gapY + MGC.GAP / 2;
+    const top = p.gapY - p.gap / 2, bot = p.gapY + p.gap / 2;
     if (bottleHit(p.x, bot, p.vb, false) || bottleHit(p.x, top, p.vt, true)) return true;
   }
   return false;
@@ -855,7 +859,9 @@ function sfxHit(v){ if (playSfx("hit", v || .8)) return; if (!AUD.ctx || AUD.sfx
 /* 進行 */
 function mgSetState(st){ if (st === "idle") $("mgChar").src = pickFace(); if (st === "paused") $("mgPFace").src = pickFace(); MG.state = st; const el = $("mg"); el.classList.remove("st-start", "st-over", "st-pause", "ready", "hud", "counting"); if (st === "count") el.classList.add("hud", "counting"); if (st === "idle") el.classList.add("st-start"); if (st === "over") el.classList.add("st-over"); if (st === "paused") el.classList.add("st-pause", "hud"); if (st === "ready") el.classList.add("ready", "hud"); if (st === "play" || st === "dead") el.classList.add("hud"); }
 function mgReset(){ MG.bx = Math.min(110, MG.W * .3); MG.by = 300; MG.vy = 0; MG.rot = 0; MG.pipes = []; MG.score = 0; MG.isNew = false; MG.deadT = 0; MG.grace = 0; MG.overShown = false; MG.landed = false; MG.landT = 0; $("mgSBest").textContent = MG.best; $("mgScoreNum").textContent = 0; $("mgBestNum").textContent = MG.best; }
-function mgSpawn(x){ const lo = 130, hi = 640 - MGC.GROUND - 130; MG.pipes.push({x, gapY:rnd(lo, hi), passed:false, vt:Math.floor(rnd(0, 5)), vb:Math.floor(rnd(0, 5))}); }
+function mgSpawn(x){ const lo = 130, hi = 640 - MGC.GROUND - 130, prev = MG.pipes.length ? MG.pipes[MG.pipes.length - 1].gapY : null; let gy = rnd(lo, hi);
+  if (prev !== null && Math.random() < MGD.JUMP_RATE) { for (let i = 0; i < 8; i++) { const d = Math.abs(gy - prev); if (d >= MGD.JUMP_MIN && d <= MGD.JUMP_MAX) break; gy = rnd(lo, hi); } }   // ときどき大きく上下させる
+  MG.pipes.push({x, gapY:gy, gap:mgGapNow(), passed:false, vt:Math.floor(rnd(0, 5)), vb:Math.floor(rnd(0, 5))}); }
 function mgFlap(){
   if (!MG.open) return;
   if (MG.state === "ready") { mgSetState("play"); MG.vy = MGC.FLAP; MG.jumpT = .2; mgSpawn(MG.W + 30); sfxFlap(); return; }
@@ -879,8 +885,8 @@ function mgStep(dt){
   const gt = 640 - MGC.GROUND;
   MG.vy += MGC.G * dt; MG.by += MG.vy * dt; MG.rot = clampN(MG.vy / 700, -.45, 1.1);
   if (MG.state === "play") {
-    MG.spd = 1;
-    for (const p of MG.pipes) p.x -= MGC.SPEED * dt;
+    MG.spd = mgSpeedMul();
+    for (const p of MG.pipes) p.x -= MGC.SPEED * dt * MG.spd;
     const last = MG.pipes[MG.pipes.length - 1]; if (!last || last.x < MG.W - MGC.SPACE) mgSpawn(MG.W + 30);
     while (MG.pipes.length && MG.pipes[0].x < -MGC.PW - 40) MG.pipes.shift();
     for (const p of MG.pipes) if (!p.passed && p.x + MGC.PW < MG.bx - MGC.R) { p.passed = true; MG.score++; $("mgScoreNum").textContent = MG.score; sfxScore(); }
@@ -898,8 +904,8 @@ function mgDraw(dt){
   const g = MG.ctx; if (!g) return; g.setTransform(MG.S, 0, 0, MG.S, 0, 0);
   mgBg(g, dt);
   for (const p of MG.pipes) {
-    if (mgBot.complete && mgBot.naturalWidth) { bottleDraw(g, p.vt, p.x, p.gapY - MGC.GAP / 2, p.gapY - MGC.GAP / 2 + 90, true); bottleDraw(g, p.vb, p.x, p.gapY + MGC.GAP / 2, 720 - (p.gapY + MGC.GAP / 2), false); }
-    else { capBottle(g, p.x, p.gapY - MGC.GAP / 2, MGC.PW); pumpBottle(g, p.x, p.gapY + MGC.GAP / 2, MGC.PW); }
+    if (mgBot.complete && mgBot.naturalWidth) { bottleDraw(g, p.vt, p.x, p.gapY - p.gap / 2, p.gapY - p.gap / 2 + 90, true); bottleDraw(g, p.vb, p.x, p.gapY + p.gap / 2, 720 - (p.gapY + p.gap / 2), false); }
+    else { capBottle(g, p.x, p.gapY - p.gap / 2, MGC.PW); pumpBottle(g, p.x, p.gapY + p.gap / 2, MGC.PW); }
   }
   mgGround(g, dt);
   if (MG.landed && MG.state === "dead") {   // 地面についた姿
