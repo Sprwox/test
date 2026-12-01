@@ -251,7 +251,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 #mg.counting #mgCount{display:flex}
 #mgCount.pop{animation:cdPop .9s ease-out}
 @keyframes cdPop{0%{transform:scale(1.7);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.8);opacity:.2}}
-.mgfall{width:auto;max-width:100%;height:auto;filter:drop-shadow(0 6px 8px rgba(100,110,200,.25))}
+.mgfall{width:min(36vw,150px);aspect-ratio:1/1;object-fit:contain;animation:mgBob 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(100,110,200,.25))}
 .mgpills{display:flex;flex-direction:column;gap:10px;flex:0 0 132px}
 .mgfall{flex:0 0 auto}
 .hp.big{width:100%;padding:8px 14px 6px;position:relative}
@@ -738,7 +738,6 @@ applyEquipped();
 
 /* ===== ミニゲーム(シャボン玉をよけて、どこまでいけるかな？) ===== */
 const MGK = "mineral-flappy-best";
-const MG_RESULT_SCALE = 1.6;   // リザルトの落下キャラ: 飛行中の大きさの何倍か
 const MG_STAR_EVERY = 10;   // ミニゲーム: 何m(=瓶を何本こえたら)で★1こ(ここで調整)
 const MGC = {G:1650, FLAP:-470, SPEED:150, GAP:180, PW:66, SPACE:208, GROUND:74, R:13};   // 重力・ジャンプ・速さ・すき間・瓶の幅・間隔・地面の高さ・当たりの半径
 const MG = {jumpT:0, open:false, state:"idle", prev:"play", W:360, S:1, t:0, last:0, raf:0, bx:100, by:300, vy:0, rot:0, pipes:[], score:0, best:0, isNew:false, spd:.45, deadT:0, flash:0, ctx:null, overShown:false};
@@ -869,7 +868,7 @@ function mgDie(ground){
   if (MG.score > MG.best) { MG.best = MG.score; MG.isNew = true; try { localStorage.setItem(MGK, String(MG.best)); } catch(e) {} }
 }
 function mgOver(){
-  MG.overShown = true; MG.earn = Math.floor(MG.score / MG_STAR_EVERY); if (MG.earn > 0) { T.stars += MG.earn; saveT(); } $("mgEarn").textContent = MG.earn > 0 ? "★ +" + MG.earn + " ゲット！" : "10mごとに ★1こ もらえるよ"; { const li = mgLand[MG.landIdx || 0], fi = $("mgFallImg"); fi.src = li.src; if (li.naturalWidth && mgFly.naturalWidth) fi.style.width = Math.round(li.naturalWidth * (74 / mgFly.naturalWidth) * ($("mg").clientHeight / 640) * MG_RESULT_SCALE) + "px"; } $("mgOScore").textContent = MG.score; $("mgOBest").textContent = MG.best; $("mgNew").classList.toggle("on", MG.isNew); mgSetState("over");
+  MG.overShown = true; MG.earn = Math.floor(MG.score / MG_STAR_EVERY); if (MG.earn > 0) { T.stars += MG.earn; saveT(); } $("mgEarn").textContent = MG.earn > 0 ? "★ +" + MG.earn + " ゲット！" : "10mごとに ★1こ もらえるよ"; $("mgFallImg").src = $("mgChar").src; $("mgOScore").textContent = MG.score; $("mgOBest").textContent = MG.best; $("mgNew").classList.toggle("on", MG.isNew); mgSetState("over");
 }
 function mgStep(dt){
   MG.t += dt;
@@ -905,7 +904,7 @@ function mgDraw(dt){
   mgGround(g, dt);
   if (MG.landed && MG.state === "dead") {   // 地面についた姿
     const im = mgLand[MG.landIdx || 0];
-    if (im.complete && im.naturalWidth) { const kk = 74 / mgFly.naturalWidth, w = im.naturalWidth * kk, h = im.naturalHeight * kk, pop = Math.min(1, MG.landT / .18), k = 1 + .12 * Math.sin(pop * Math.PI); g.save(); g.translate(MG.bx, 640 - MGC.GROUND + 8); g.scale(k, k); g.drawImage(im, -w / 2, -h, w, h); g.restore(); }
+    if (im.complete && im.naturalWidth) { const kk = 74 * 1.4 / mgFly.naturalWidth, w = im.naturalWidth * kk, h = im.naturalHeight * kk, pop = Math.min(1, MG.landT / .18), k = 1 + .12 * Math.sin(pop * Math.PI); g.save(); g.translate(MG.bx, 640 - MGC.GROUND + 8); g.scale(k, k); g.drawImage(im, -w / 2, -h, w, h); g.restore(); }
   } else if (MG.state !== "idle" && MG.state !== "over" && mgFly.complete && mgFly.naturalWidth) {
     const k = 74 / mgFly.naturalWidth, im = (MG.jumpT > 0 && mgJump.complete && mgJump.naturalWidth) ? mgJump : mgFly, w = im.naturalWidth * k, h = im.naturalHeight * k;
     MG.jumpT = Math.max(0, MG.jumpT - dt); g.save(); g.translate(MG.bx, MG.by); g.rotate(im === mgJump ? MG.rot * .5 : MG.rot); g.drawImage(im, -w / 2, -h / 2 - 2, w, h); g.restore();
