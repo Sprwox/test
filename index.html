@@ -251,8 +251,9 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 #mg.counting #mgCount{display:flex}
 #mgCount.pop{animation:cdPop .9s ease-out}
 @keyframes cdPop{0%{transform:scale(1.7);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.8);opacity:.2}}
-.mgfall{width:66%;max-width:270px;height:auto;filter:drop-shadow(0 6px 8px rgba(100,110,200,.25))}
-.mgpills{display:flex;flex-direction:column;gap:10px;flex:1}
+.mgfall{width:auto;max-width:100%;height:auto;filter:drop-shadow(0 6px 8px rgba(100,110,200,.25))}
+.mgpills{display:flex;flex-direction:column;gap:10px;flex:0 0 132px}
+.mgfall{flex:0 0 auto}
 .hp.big{width:100%;padding:8px 14px 6px;position:relative}
 .hp.big b{font-size:40px}
 #mgNew{position:absolute;right:-6px;top:-10px;padding:2px 10px;border-radius:999px;background:linear-gradient(#ffe27a,#ffc13d);border:2px solid #fff;color:#b36a00;font-style:normal;font-weight:800;font-size:13px;transform:rotate(8deg);display:none}
@@ -276,6 +277,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 #todo #tNav .ntab.act{flex:1;transform:translateY(-14px) scale(1.1);padding:0;background:none;border:0;box-shadow:none}
 #todo #tNav .ntab[data-tab="shop"] img{width:min(18.2vw,72px);margin-bottom:-2px}
 #tNav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));height:84px;padding:0 12px 8px;border-radius:38px;border:3px solid #bdb6f2;box-sizing:border-box;overflow:visible}
+#todo #tNav .ntab{align-items:center;justify-content:flex-end}
 #todo #tNav .ntab.act{display:none}
 #todo #tNav .ntab img{width:min(18vw,74px)}
 #todo #tNav .ntab[data-tab="shop"] img{width:min(19.5vw,80px);margin-bottom:-2px}
@@ -543,7 +545,8 @@ const MISSIONS = [   // 今日のタスクを n 個完了すると受け取れ�
 ];
 const TASK_STAR = 1, MAX_TASKS = 5;   // 1タスクでもらえる★ / 1日のタスクの上限
 const pad2 = n => String(n).padStart(2, "0");
-const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); };
+// 日付の切り替わりは朝4:00(端末の時刻基準)
+const todayStr = () => { const d = new Date(Date.now() - 4 * 3600 * 1000); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); };
 let T = (() => { try { const o = JSON.parse(localStorage.getItem(TKEY)); if (o && Array.isArray(o.tasks)) return o; } catch(e) {} return {tasks:[], stars:0, day:todayStr(), count:0, claimed:{}}; })();
 if (T.tickets) { T.stars += T.tickets * 50; delete T.tickets; }
 const saveT = () => { try { localStorage.setItem(TKEY, JSON.stringify(T)); } catch(e) {} };
@@ -735,6 +738,7 @@ applyEquipped();
 
 /* ===== ミニゲーム(シャボン玉をよけて、どこまでいけるかな？) ===== */
 const MGK = "mineral-flappy-best";
+const MG_RESULT_SCALE = 1.6;   // リザルトの落下キャラ: 飛行中の大きさの何倍か
 const MG_STAR_EVERY = 10;   // ミニゲーム: 何m(=瓶を何本こえたら)で★1こ(ここで調整)
 const MGC = {G:1650, FLAP:-470, SPEED:150, GAP:180, PW:66, SPACE:208, GROUND:74, R:13};   // 重力・ジャンプ・速さ・すき間・瓶の幅・間隔・地面の高さ・当たりの半径
 const MG = {jumpT:0, open:false, state:"idle", prev:"play", W:360, S:1, t:0, last:0, raf:0, bx:100, by:300, vy:0, rot:0, pipes:[], score:0, best:0, isNew:false, spd:.45, deadT:0, flash:0, ctx:null, overShown:false};
@@ -858,14 +862,14 @@ function mgFlap(){
   if (MG.state === "ready") { mgSetState("play"); MG.vy = MGC.FLAP; MG.jumpT = .2; mgSpawn(MG.W + 30); sfxFlap(); return; }
   if (MG.state === "play") { MG.vy = MGC.FLAP; MG.jumpT = .2; sfxFlap(); }
 }
-const mgLand = Array.from({length:5}, (_, i) => { const im = new Image(); im.src = "mg-land-" + (i + 1) + ".webp"; return im; });
+const mgLand = Array.from({length:3}, (_, i) => { const im = new Image(); im.src = "mg-land-" + (i + 1) + ".webp"; return im; });
 function mgDie(ground){
   MG.state = "dead"; MG.deadT = 0; MG.flash = 1; sfxHit(ground ? .45 : .8);
   MG.landIdx = Math.floor(Math.random() * mgLand.length); MG.landed = !!ground; MG.landT = 0;   // 落ちたときの姿(ランダム)
   if (MG.score > MG.best) { MG.best = MG.score; MG.isNew = true; try { localStorage.setItem(MGK, String(MG.best)); } catch(e) {} }
 }
 function mgOver(){
-  MG.overShown = true; MG.earn = Math.floor(MG.score / MG_STAR_EVERY); if (MG.earn > 0) { T.stars += MG.earn; saveT(); } $("mgEarn").textContent = MG.earn > 0 ? "★ +" + MG.earn + " ゲット！" : "10mごとに ★1こ もらえるよ"; $("mgFallImg").src = mgLand[MG.landIdx || 0].src; $("mgOScore").textContent = MG.score; $("mgOBest").textContent = MG.best; $("mgNew").classList.toggle("on", MG.isNew); mgSetState("over");
+  MG.overShown = true; MG.earn = Math.floor(MG.score / MG_STAR_EVERY); if (MG.earn > 0) { T.stars += MG.earn; saveT(); } $("mgEarn").textContent = MG.earn > 0 ? "★ +" + MG.earn + " ゲット！" : "10mごとに ★1こ もらえるよ"; { const li = mgLand[MG.landIdx || 0], fi = $("mgFallImg"); fi.src = li.src; if (li.naturalWidth && mgFly.naturalWidth) fi.style.width = Math.round(li.naturalWidth * (74 / mgFly.naturalWidth) * ($("mg").clientHeight / 640) * MG_RESULT_SCALE) + "px"; } $("mgOScore").textContent = MG.score; $("mgOBest").textContent = MG.best; $("mgNew").classList.toggle("on", MG.isNew); mgSetState("over");
 }
 function mgStep(dt){
   MG.t += dt;
@@ -901,7 +905,7 @@ function mgDraw(dt){
   mgGround(g, dt);
   if (MG.landed && MG.state === "dead") {   // 地面についた姿
     const im = mgLand[MG.landIdx || 0];
-    if (im.complete && im.naturalWidth) { const w = 118, h = im.naturalHeight * w / im.naturalWidth, pop = Math.min(1, MG.landT / .18), k = 1 + .12 * Math.sin(pop * Math.PI); g.save(); g.translate(MG.bx, 640 - MGC.GROUND + 8); g.scale(k, k); g.drawImage(im, -w / 2, -h, w, h); g.restore(); }
+    if (im.complete && im.naturalWidth) { const kk = 74 / mgFly.naturalWidth, w = im.naturalWidth * kk, h = im.naturalHeight * kk, pop = Math.min(1, MG.landT / .18), k = 1 + .12 * Math.sin(pop * Math.PI); g.save(); g.translate(MG.bx, 640 - MGC.GROUND + 8); g.scale(k, k); g.drawImage(im, -w / 2, -h, w, h); g.restore(); }
   } else if (MG.state !== "idle" && MG.state !== "over" && mgFly.complete && mgFly.naturalWidth) {
     const k = 74 / mgFly.naturalWidth, im = (MG.jumpT > 0 && mgJump.complete && mgJump.naturalWidth) ? mgJump : mgFly, w = im.naturalWidth * k, h = im.naturalHeight * k;
     MG.jumpT = Math.max(0, MG.jumpT - dt); g.save(); g.translate(MG.bx, MG.by); g.rotate(im === mgJump ? MG.rot * .5 : MG.rot); g.drawImage(im, -w / 2, -h / 2 - 2, w, h); g.restore();
@@ -939,7 +943,7 @@ $("mgPTop").addEventListener("click", closeMg);
 document.addEventListener("visibilitychange", () => { if (document.hidden && MG.open && (MG.state === "play" || MG.state === "count")) { if (MG.state === "play") MG.prev = "play"; clearTimeout(MG.cdT); mgSetState("paused"); } });
 
 /* 先読み(切り替え時に画像が遅れて出ないように) */
-["home-bg.jpg", "install-guide.webp", "ui-rw-head.webp", "ui-rw-1.webp", "ui-rw-2.webp", "ui-rw-3.webp", "ui-nav-home.webp", "ui-nav-todo.webp", "ui-nav-game.webp", "ui-nav-shop.webp", "shop-head.webp", "shop-tab1.webp", "shop-tab2.webp", "shop-tab3.webp", "shop-tab4.webp", "shop-bag.webp", "mg-land-1.webp", "mg-land-2.webp", "mg-land-3.webp", "mg-land-4.webp", "mg-land-5.webp", "shop-bg.webp", "chara-th-default.webp", "chara-th-fuyu.webp", "chara-th-shogatsu.webp", "chara-th-sou.webp", "chara-fuyu.webp", "chara-shogatsu.webp", "chara-sou.webp", "ui-nav-set.webp", "default.webp", "mg-fly.webp", "mg-jump.webp", "mg-fall.webp", "mg-bottles.webp", "mg-face-1.webp", "mg-face-2.webp", "mg-face-3.webp", "mg-face-4.webp", "mg-face-5.webp", "mg-face-6.webp", "hud.webp", "btn-todo.webp", "btn-tiktok.webp", "btn-game.webp", "btn-shop.webp", "btn-set.webp"].forEach(src => { const i = new Image(); i.src = src; });
+["home-bg.jpg", "install-guide.webp", "ui-rw-head.webp", "ui-rw-1.webp", "ui-rw-2.webp", "ui-rw-3.webp", "ui-nav-home.webp", "ui-nav-todo.webp", "ui-nav-game.webp", "ui-nav-shop.webp", "shop-head.webp", "shop-tab1.webp", "shop-tab2.webp", "shop-tab3.webp", "shop-tab4.webp", "shop-bag.webp", "mg-land-1.webp", "mg-land-2.webp", "mg-land-3.webp", "shop-bg.webp", "chara-th-default.webp", "chara-th-fuyu.webp", "chara-th-shogatsu.webp", "chara-th-sou.webp", "chara-fuyu.webp", "chara-shogatsu.webp", "chara-sou.webp", "ui-nav-set.webp", "default.webp", "mg-fly.webp", "mg-jump.webp", "mg-fall.webp", "mg-bottles.webp", "mg-face-1.webp", "mg-face-2.webp", "mg-face-3.webp", "mg-face-4.webp", "mg-face-5.webp", "mg-face-6.webp", "hud.webp", "btn-todo.webp", "btn-tiktok.webp", "btn-game.webp", "btn-shop.webp", "btn-set.webp"].forEach(src => { const i = new Image(); i.src = src; });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
