@@ -47,6 +47,10 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 #home.show .hbtn{pointer-events:auto}
 .hbtn:active{transform:scale(.93)}
 @keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -3px}}
+#btnTt{position:absolute;right:10px;top:calc(8px + env(safe-area-inset-top,0px));width:min(17vw,70px);display:block;animation:floaty 4s ease-in-out infinite;transition:transform .12s ease;pointer-events:none;-webkit-touch-callout:none}
+#btnTt img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 6px rgba(90,100,170,.28))}
+#home.show #btnTt{pointer-events:auto}
+#btnTt:active{transform:scale(.92)}
 #btnTodo{position:absolute;left:6px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 #rcol{position:absolute;right:6px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px}
 #toast{position:absolute;left:50%;top:calc(78px + env(safe-area-inset-top,0px));transform:translate(-50%,-6px);padding:9px 18px;border-radius:999px;background:rgba(255,255,255,.93);color:#5560c8;font-weight:800;font-size:14px;white-space:nowrap;border:2px solid #b9c0f2;box-shadow:0 4px 10px rgba(110,120,210,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:5}
@@ -173,6 +177,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 #sheetInput{width:100%;font:inherit;font-size:18px;font-weight:500;padding:12px 14px;border-radius:18px;border:3px solid #b9b4ec;background:#fff;color:#4b4fa0;outline:none;-webkit-user-select:text;user-select:text;-webkit-appearance:none}
 #sheetInput.shake{animation:shake .4s}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+#todo .rew.none{opacity:.55;font-size:13px}
 #todo .addbtn.full{filter:grayscale(.55) brightness(1.05);opacity:.7}
 #todo .mbadge{position:absolute;right:1%;bottom:11%;min-width:52px;padding:5px 10px 4px;border-radius:999px;background:linear-gradient(#fff,#ece8ff);border:2.5px solid #b3aaf0;color:#5560c8;font-weight:800;font-size:16px;line-height:1.2;text-align:center;box-shadow:0 2px 5px rgba(110,100,200,.3);pointer-events:none}
 #todo .chip{flex:1;padding:8px 0;border-radius:999px;border:3px solid #c7c4de;background:#fff;font-weight:800;color:#6a70c8;display:flex;align-items:center;justify-content:center;gap:4px}
@@ -262,11 +267,11 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 #todo .node.got .nbub{opacity:.92;filter:saturate(.8);background:none;border:0}
 #todo .ok{right:2px;top:-4px}
 #trackLine{top:42px}
-#tNav{height:76px;padding:0 6px 6px;gap:0;align-items:flex-end;border:3px solid #bdb6f2;background:linear-gradient(rgba(255,255,255,.93),rgba(233,229,252,.96));box-shadow:0 8px 22px rgba(120,110,210,.3),inset 0 2px 0 #fff}
+#tNav{height:76px;padding:0 16px 6px;gap:0;align-items:flex-end;border:3px solid #bdb6f2;background:linear-gradient(rgba(255,255,255,.93),rgba(233,229,252,.96));box-shadow:0 8px 22px rgba(120,110,210,.3),inset 0 2px 0 #fff}
 #todo #tNav .ntab{flex:1;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;background:none;box-shadow:none;border-radius:0;transform:none;transition:transform .15s cubic-bezier(.2,1.5,.4,1);position:relative}
-#todo #tNav .ntab img{display:block;width:min(16.4vw,66px);height:auto;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(110,100,200,.25))}
+#todo #tNav .ntab img{display:block;width:min(15.2vw,62px);height:auto;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(110,100,200,.25))}
 #todo #tNav .ntab.act{flex:1;transform:translateY(-14px) scale(1.1);padding:0;background:none;border:0;box-shadow:none}
-#todo #tNav .ntab[data-tab="shop"] img{width:min(19.5vw,78px);margin-bottom:-2px}
+#todo #tNav .ntab[data-tab="shop"] img{width:min(18.2vw,72px);margin-bottom:-2px}
 #todo #tNav .ntab:active{transform:scale(.92)}
 #todo #tNav .ntab.act:active{transform:translateY(-12px) scale(1.04)}
 /* ===== ホーム画面に追加の案内(ブラウザで開いているとき) ===== */
@@ -293,6 +298,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
   <div id="home" class="screen">
     <div id="chara"><img id="charaImg" alt="default" src="default.webp"></div>
     <div id="hud" class="ui"><img src="hud.webp" alt=""><div id="clock"><span id="clockDate">--/--</span><span id="clockTime">--:--</span></div></div>
+    <a id="btnTt" class="ui" href="https://www.tiktok.com/@pearllab_staff" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><img src="btn-tiktok.webp" alt="TikTok"></a>
     <button class="hbtn ui" id="btnTodo" data-name="Todo" style="animation-delay:-1.2s"><img src="btn-todo.webp" alt="Todo"></button>
     <div id="rcol" class="ui">
       <button class="hbtn" data-name="ミニゲーム" style="animation-delay:-0.4s"><img src="btn-game.webp" alt="ミニゲーム"></button>
@@ -403,6 +409,12 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 </div>
 
 <script>
+function fitApp(){   // ホーム画面に追加したとき、下に出てしまうすき間をなくして全画面にする
+  const app = document.getElementById("app"), st = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  if (!st || window.innerHeight < window.innerWidth) { app.style.height = ""; app.style.bottom = ""; return; }
+  app.style.bottom = "auto"; app.style.height = Math.max(window.innerHeight, window.screen.height) + "px";
+}
+fitApp(); window.addEventListener("resize", fitApp); window.addEventListener("orientationchange", () => setTimeout(fitApp, 250));
 const $ = id => document.getElementById(id);
 
 /* ===== キャラ(ホームに表示する子)。買い物で増やすときはここに足す ===== */
@@ -530,9 +542,10 @@ const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + pa
 let T = (() => { try { const o = JSON.parse(localStorage.getItem(TKEY)); if (o && Array.isArray(o.tasks)) return o; } catch(e) {} return {tasks:[], stars:0, day:todayStr(), count:0, claimed:{}}; })();
 if (T.tickets) { T.stars += T.tickets * 50; delete T.tickets; }
 const saveT = () => { try { localStorage.setItem(TKEY, JSON.stringify(T)); } catch(e) {} };
+if (typeof T.rewardCount !== "number") T.rewardCount = Math.min(T.count || 0, MAX_TASKS);   // 今日★をもらったタスクの数(消して作り直しても戻らない)
 function rollDay(){   // 日付が変わったら、完了済みを片づけてミッションをリセット(未完了は持ち越し)
   const t = todayStr();
-  if (T.day !== t) { T.tasks = T.tasks.filter(x => !x.done); T.day = t; T.count = 0; T.claimed = {}; saveT(); }
+  if (T.day !== t) { T.tasks = T.tasks.filter(x => !x.done); T.day = t; T.count = 0; T.rewardCount = 0; T.claimed = {}; saveT(); }
 }
 const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let newId = null, editId = null, delArmed = false, ttoastT, delT;
@@ -568,7 +581,7 @@ function renderTodo(){
     '<div class="trow' + (t.done ? " done" : "") + (t.id === newId ? " new" : "") + '" data-id="' + t.id + '">' +
     '<button class="chk" data-act="toggle" aria-label="完了"><svg class="ic"><use href="#i-check"/></svg></button>' +
     '<button class="ttxt" data-act="edit">' + esc(t.text) + '</button>' +
-    '<span class="rew"><svg class="ic"><use href="#i-star"/></svg>+' + TASK_STAR + '</span>' +
+    ((t.done ? t.rewarded === false : T.rewardCount >= MAX_TASKS) ? '<span class="rew none">★なし</span>' : '<span class="rew"><svg class="ic"><use href="#i-star"/></svg>+' + TASK_STAR + '</span>') +
     '<button class="chev" data-act="edit" aria-label="編集"><svg class="ic"><use href="#i-chev"/></svg></button></div>').join("")
     : '<div class="empty">まだタスクがないよ<br>「タスクを追加」から作ってみよう</div>';
   newId = null;
@@ -583,11 +596,13 @@ function renderTodo(){
 }
 function toggleTask(id){
   const t = T.tasks.find(x => x.id === id); if (!t) return;
-  const before = T.count; t.done = !t.done;
-  if (t.done) { T.stars += TASK_STAR; T.count++; } else { T.stars = Math.max(0, T.stars - TASK_STAR); T.count = Math.max(0, T.count - 1); }
+  const before = T.count; t.done = !t.done; let gave = false;
+  if (t.done) { T.count++; if (T.rewardCount < MAX_TASKS) { T.rewardCount++; T.stars += TASK_STAR; t.rewarded = true; gave = true; } else t.rewarded = false; }
+  else { T.count = Math.max(0, T.count - 1); if (t.rewarded !== false) { T.stars = Math.max(0, T.stars - TASK_STAR); T.rewardCount = Math.max(0, T.rewardCount - 1); } delete t.rewarded; }
   saveT(); renderTodo();
   const chk = document.querySelector('.trow[data-id="' + id + '"] .chk');
-  if (t.done && chk) {
+  if (t.done && chk && !gave) { chk.classList.add("pop"); chime("small"); tsay("今日の★は もうもらえないよ"); }
+  else if (t.done && chk) {
     chk.classList.add("pop"); burst(chk); floatTxt(chk, "+" + TASK_STAR + "★"); chime("small"); popPill();
     if (MISSIONS.some(m => before < m.n && T.count >= m.n && !T.claimed[m.n])) setTimeout(() => { chime("big"); tsay("報酬が受け取れるよ！"); }, 380);
   }
@@ -919,7 +934,7 @@ $("mgPTop").addEventListener("click", closeMg);
 document.addEventListener("visibilitychange", () => { if (document.hidden && MG.open && (MG.state === "play" || MG.state === "count")) { if (MG.state === "play") MG.prev = "play"; clearTimeout(MG.cdT); mgSetState("paused"); } });
 
 /* 先読み(切り替え時に画像が遅れて出ないように) */
-["home-bg.jpg", "install-guide.webp", "ui-rw-head.webp", "ui-rw-1.webp", "ui-rw-2.webp", "ui-rw-3.webp", "ui-nav-home.webp", "ui-nav-todo.webp", "ui-nav-game.webp", "ui-nav-shop.webp", "shop-head.webp", "shop-tab1.webp", "shop-tab2.webp", "shop-tab3.webp", "shop-tab4.webp", "shop-bag.webp", "mg-land-1.webp", "mg-land-2.webp", "mg-land-3.webp", "mg-land-4.webp", "mg-land-5.webp", "shop-bg.webp", "chara-th-default.webp", "chara-th-fuyu.webp", "chara-th-shogatsu.webp", "chara-th-sou.webp", "chara-fuyu.webp", "chara-shogatsu.webp", "chara-sou.webp", "ui-nav-set.webp", "default.webp", "mg-fly.webp", "mg-jump.webp", "mg-fall.webp", "mg-bottles.webp", "mg-face-1.webp", "mg-face-2.webp", "mg-face-3.webp", "mg-face-4.webp", "mg-face-5.webp", "mg-face-6.webp", "hud.webp", "btn-todo.webp", "btn-game.webp", "btn-shop.webp", "btn-set.webp"].forEach(src => { const i = new Image(); i.src = src; });
+["home-bg.jpg", "install-guide.webp", "ui-rw-head.webp", "ui-rw-1.webp", "ui-rw-2.webp", "ui-rw-3.webp", "ui-nav-home.webp", "ui-nav-todo.webp", "ui-nav-game.webp", "ui-nav-shop.webp", "shop-head.webp", "shop-tab1.webp", "shop-tab2.webp", "shop-tab3.webp", "shop-tab4.webp", "shop-bag.webp", "mg-land-1.webp", "mg-land-2.webp", "mg-land-3.webp", "mg-land-4.webp", "mg-land-5.webp", "shop-bg.webp", "chara-th-default.webp", "chara-th-fuyu.webp", "chara-th-shogatsu.webp", "chara-th-sou.webp", "chara-fuyu.webp", "chara-shogatsu.webp", "chara-sou.webp", "ui-nav-set.webp", "default.webp", "mg-fly.webp", "mg-jump.webp", "mg-fall.webp", "mg-bottles.webp", "mg-face-1.webp", "mg-face-2.webp", "mg-face-3.webp", "mg-face-4.webp", "mg-face-5.webp", "mg-face-6.webp", "hud.webp", "btn-todo.webp", "btn-tiktok.webp", "btn-game.webp", "btn-shop.webp", "btn-set.webp"].forEach(src => { const i = new Image(); i.src = src; });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
