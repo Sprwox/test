@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-html,body{height:100%;margin:0;overscroll-behavior:none;touch-action:manipulation;background:#cfc8ee}
+html,body{height:100%;margin:0;overscroll-behavior:none;touch-action:manipulation;background:#e6e1fa}
 body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",sans-serif}
 #app{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;width:100%;max-width:480px;overflow:hidden;background:#d6d0f4}
 .screen{position:absolute;inset:0;background-repeat:no-repeat;background-size:cover}
@@ -268,6 +268,8 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 #todo .ok{right:2px;top:-4px}
 #trackLine{top:42px}
 #tNav{height:76px;padding:0 16px 6px;gap:0;align-items:flex-end;border:3px solid #bdb6f2;background:linear-gradient(rgba(255,255,255,.93),rgba(233,229,252,.96));box-shadow:0 8px 22px rgba(120,110,210,.3),inset 0 2px 0 #fff}
+#tNav{left:0;right:0;bottom:0;height:calc(86px + env(safe-area-inset-bottom,0px));padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));border-radius:30px 30px 0 0;border-width:3px 0 0;border-style:solid;border-color:#bdb6f2;background:linear-gradient(rgba(255,255,255,.95),#e6e1fa);box-shadow:0 -6px 18px rgba(120,110,210,.22),inset 0 2px 0 #fff}
+#tMain{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 #todo #tNav .ntab{flex:1;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;background:none;box-shadow:none;border-radius:0;transform:none;transition:transform .15s cubic-bezier(.2,1.5,.4,1);position:relative}
 #todo #tNav .ntab img{display:block;width:min(15.2vw,62px);height:auto;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(110,100,200,.25))}
 #todo #tNav .ntab.act{flex:1;transform:translateY(-14px) scale(1.1);padding:0;background:none;border:0;box-shadow:none}
@@ -409,11 +411,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 </div>
 
 <script>
-function fitApp(){   // ホーム画面に追加したとき、下に出てしまうすき間をなくして全画面にする
-  const app = document.getElementById("app"), st = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-  if (!st || window.innerHeight < window.innerWidth) { app.style.height = ""; app.style.bottom = ""; return; }
-  app.style.bottom = "auto"; app.style.height = Math.max(window.innerHeight, window.screen.height) + "px";
-}
+function fitApp(){ const app = document.getElementById("app"); app.style.height = ""; app.style.bottom = ""; }
 fitApp(); window.addEventListener("resize", fitApp); window.addEventListener("orientationchange", () => setTimeout(fitApp, 250));
 const $ = id => document.getElementById(id);
 
@@ -853,7 +851,7 @@ function mgFlap(){
   if (MG.state === "ready") { mgSetState("play"); MG.vy = MGC.FLAP; MG.jumpT = .2; mgSpawn(MG.W + 30); sfxFlap(); return; }
   if (MG.state === "play") { MG.vy = MGC.FLAP; MG.jumpT = .2; sfxFlap(); }
 }
-const mgLand = Array.from({length:5}, (_, i) => { const im = new Image(); im.src = "mg-land-" + (i + 1) + ".webp"; return im; });
+const mgLand = Array.from({length:3}, (_, i) => { const im = new Image(); im.src = "mg-land-" + (i + 1) + ".webp"; return im; });
 function mgDie(ground){
   MG.state = "dead"; MG.deadT = 0; MG.flash = 1; sfxHit(ground ? .45 : .8);
   MG.landIdx = Math.floor(Math.random() * mgLand.length); MG.landed = !!ground; MG.landT = 0;   // 落ちたときの姿(ランダム)
@@ -898,7 +896,7 @@ function mgDraw(dt){
     const im = mgLand[MG.landIdx || 0];
     if (im.complete && im.naturalWidth) { const w = 118, h = im.naturalHeight * w / im.naturalWidth, pop = Math.min(1, MG.landT / .18), k = 1 + .12 * Math.sin(pop * Math.PI); g.save(); g.translate(MG.bx, 640 - MGC.GROUND + 8); g.scale(k, k); g.drawImage(im, -w / 2, -h, w, h); g.restore(); }
   } else if (MG.state !== "idle" && MG.state !== "over" && mgFly.complete && mgFly.naturalWidth) {
-    const k = 74 / mgFly.naturalWidth, im = (MG.jumpT > 0 && mgJump.complete && mgJump.naturalWidth) ? mgJump : mgFly, w = im.naturalWidth * k, h = im.naturalHeight * k;
+    const k = 82 / mgFly.naturalWidth, im = (MG.jumpT > 0 && mgJump.complete && mgJump.naturalWidth) ? mgJump : mgFly, w = im.naturalWidth * k, h = im.naturalHeight * k;
     MG.jumpT = Math.max(0, MG.jumpT - dt); g.save(); g.translate(MG.bx, MG.by); g.rotate(im === mgJump ? MG.rot * .5 : MG.rot); g.drawImage(im, -w / 2, -h / 2 - 2, w, h); g.restore();
   }
   if (MG.flash > 0) { MG.flash = Math.max(0, MG.flash - dt * 3); $("mgFlash").style.opacity = MG.flash * .7; }
@@ -934,7 +932,7 @@ $("mgPTop").addEventListener("click", closeMg);
 document.addEventListener("visibilitychange", () => { if (document.hidden && MG.open && (MG.state === "play" || MG.state === "count")) { if (MG.state === "play") MG.prev = "play"; clearTimeout(MG.cdT); mgSetState("paused"); } });
 
 /* 先読み(切り替え時に画像が遅れて出ないように) */
-["home-bg.jpg", "install-guide.webp", "ui-rw-head.webp", "ui-rw-1.webp", "ui-rw-2.webp", "ui-rw-3.webp", "ui-nav-home.webp", "ui-nav-todo.webp", "ui-nav-game.webp", "ui-nav-shop.webp", "shop-head.webp", "shop-tab1.webp", "shop-tab2.webp", "shop-tab3.webp", "shop-tab4.webp", "shop-bag.webp", "mg-land-1.webp", "mg-land-2.webp", "mg-land-3.webp", "mg-land-4.webp", "mg-land-5.webp", "shop-bg.webp", "chara-th-default.webp", "chara-th-fuyu.webp", "chara-th-shogatsu.webp", "chara-th-sou.webp", "chara-fuyu.webp", "chara-shogatsu.webp", "chara-sou.webp", "ui-nav-set.webp", "default.webp", "mg-fly.webp", "mg-jump.webp", "mg-fall.webp", "mg-bottles.webp", "mg-face-1.webp", "mg-face-2.webp", "mg-face-3.webp", "mg-face-4.webp", "mg-face-5.webp", "mg-face-6.webp", "hud.webp", "btn-todo.webp", "btn-tiktok.webp", "btn-game.webp", "btn-shop.webp", "btn-set.webp"].forEach(src => { const i = new Image(); i.src = src; });
+["home-bg.jpg", "install-guide.webp", "ui-rw-head.webp", "ui-rw-1.webp", "ui-rw-2.webp", "ui-rw-3.webp", "ui-nav-home.webp", "ui-nav-todo.webp", "ui-nav-game.webp", "ui-nav-shop.webp", "shop-head.webp", "shop-tab1.webp", "shop-tab2.webp", "shop-tab3.webp", "shop-tab4.webp", "shop-bag.webp", "mg-land-1.webp", "mg-land-2.webp", "mg-land-3.webp", "shop-bg.webp", "chara-th-default.webp", "chara-th-fuyu.webp", "chara-th-shogatsu.webp", "chara-th-sou.webp", "chara-fuyu.webp", "chara-shogatsu.webp", "chara-sou.webp", "ui-nav-set.webp", "default.webp", "mg-fly.webp", "mg-jump.webp", "mg-fall.webp", "mg-bottles.webp", "mg-face-1.webp", "mg-face-2.webp", "mg-face-3.webp", "mg-face-4.webp", "mg-face-5.webp", "mg-face-6.webp", "hud.webp", "btn-todo.webp", "btn-tiktok.webp", "btn-game.webp", "btn-shop.webp", "btn-set.webp"].forEach(src => { const i = new Image(); i.src = src; });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
