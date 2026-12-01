@@ -270,7 +270,8 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 /* ===== Todo: 渡されたシャボン玉の絵に合わせた報酬・タブ ===== */
 #todo .rwhead{display:block;height:46px;width:auto;margin:-4px 0 6px -2px}
 #todo .nbub{width:min(23vw,92px);height:auto;border:0;background:none;box-shadow:none;border-radius:0;padding:0;transition:transform .12s ease,filter .2s}
-#todo .nbub img{display:block;width:100%;height:auto;pointer-events:none}
+#todo .nbub{aspect-ratio:1.3/1}
+#todo .nbub img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 #todo .node:not(.ready):not(.got) .nbub{opacity:.82;filter:saturate(.7) brightness(1.02)}
 #todo .node.ready .nbub{opacity:1;filter:drop-shadow(0 0 7px rgba(255,205,70,.95)) drop-shadow(0 0 2px rgba(255,170,30,.9));border:0;box-shadow:none;animation:nodeReady 1s ease-in-out infinite}
 #todo .node.got .nbub{opacity:.92;filter:saturate(.8);background:none;border:0}
@@ -359,7 +360,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
     </div>
     <div id="mgCount"></div>
     <div id="mgSpeed">SPEED UP!</div>
-    <div id="mgVer">ver 24</div>
+    <div id="mgVer">ver 25</div>
     <div id="mgFlash"></div>
   </div>
   <div id="shop" class="screen">
@@ -604,7 +605,7 @@ function renderTodo(){
   $("trackFill").style.width = (Math.min(Math.max(T.count - 1, 0), 2) / 2 * 100) + "%";
   $("nodes").innerHTML = MISSIONS.map(m => {
     const got = !!T.claimed[m.n], ready = !got && T.count >= m.n;
-    const icon = '<img src="ui-rw-' + m.n + '.webp" alt="">';
+    const icon = '<img src="ui-rw-' + m.n + '.webp" alt="" decoding="sync">';
     return '<div class="node' + (got ? " got" : ready ? " ready" : "") + '"><button class="nbub" data-claim="' + m.n + '" aria-label="報酬">' + icon + '<span class="mbadge">×' + m.v + '</span>' +
       (got ? '<span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>' : "") + '</button><div class="nlab">' + (ready ? "うけとる！" : m.label) + '</div></div>';
   }).join("");
