@@ -249,6 +249,9 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 .mgrule{font-size:13px;font-weight:800;color:#7a80d0;margin-top:-6px}
 #mgCount{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:150px;font-weight:800;color:#fff;text-shadow:0 5px 0 rgba(120,110,220,.55),0 0 28px rgba(110,120,230,.7);pointer-events:none;z-index:6}
 #mg.counting #mgCount{display:flex}
+#mgSpeed{position:absolute;left:0;right:0;top:27%;text-align:center;font-size:40px;font-weight:800;letter-spacing:.04em;color:#fff;text-shadow:0 4px 0 rgba(255,120,170,.8),0 0 18px rgba(255,150,190,.8);pointer-events:none;opacity:0;z-index:5}
+#mgSpeed.pop{animation:spPop 1.1s ease-out}
+@keyframes spPop{0%{transform:scale(1.5);opacity:0}15%{transform:scale(1);opacity:.95}70%{opacity:.95}100%{transform:translateY(-14px) scale(.95);opacity:0}}
 #mgCount.pop{animation:cdPop .9s ease-out}
 @keyframes cdPop{0%{transform:scale(1.7);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.8);opacity:.2}}
 .mgfall{width:min(36vw,150px);aspect-ratio:1/1;object-fit:contain;animation:mgBob 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(100,110,200,.25))}
@@ -353,6 +356,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
       <div class="mgbtns"><button class="mgbtn lav" id="mgPTop"><svg class="ic"><use href="#i-home"/></svg>TOPへ</button><button class="mgbtn purple" id="mgResume"><svg class="ic"><use href="#g-play"/></svg>つづける</button></div>
     </div>
     <div id="mgCount"></div>
+    <div id="mgSpeed">SPEED UP!</div>
     <div id="mgFlash"></div>
   </div>
   <div id="shop" class="screen">
@@ -740,7 +744,7 @@ applyEquipped();
 const MGK = "mineral-flappy-best";
 const MG_STAR_EVERY = 10;   // ミニゲーム: 何m(=瓶を何本こえたら)で★1こ(ここで調整)
 // ===== 難易度の調整はここ =====
-const MGD = {SPEED_UP:.002, SPEED_MAX:1.6, GAP_MIN:140, GAP_SHRINK:.2, JUMP_RATE:.55, JUMP_MIN:110, JUMP_MAX:220};   // 1mごとの加速・最高倍率・すき間の最小値・すき間の縮み方(1mあたり)・大きく上下する確率・その幅
+const MGD = {SPEED_UP:.004, SPEED_MAX:1.9, GAP_MIN:130, GAP_SHRINK:.4, JUMP_RATE:.7, JUMP_MIN:110, JUMP_MAX:190, TIER:.1};   // 1mごとの加速・最高倍率・すき間の最小値・すき間の縮み方(1mあたり)・大きく上下する確率・その幅
 const mgSpeedMul = () => Math.min(MGD.SPEED_MAX, 1 + MGD.SPEED_UP * MG.score);
 const mgGapNow = () => Math.max(MGD.GAP_MIN, MGC.GAP - MGD.GAP_SHRINK * MG.score);
 const MGC = {G:1650, FLAP:-470, SPEED:150, GAP:180, PW:66, SPACE:208, GROUND:74, R:13};   // 重力・ジャンプ・速さ・すき間・瓶の幅・間隔・地面の高さ・当たりの半径
@@ -858,7 +862,7 @@ function sfxHit(v){ if (playSfx("hit", v || .8)) return; if (!AUD.ctx || AUD.sfx
 
 /* 進行 */
 function mgSetState(st){ if (st === "idle") $("mgChar").src = pickFace(); if (st === "paused") $("mgPFace").src = pickFace(); MG.state = st; const el = $("mg"); el.classList.remove("st-start", "st-over", "st-pause", "ready", "hud", "counting"); if (st === "count") el.classList.add("hud", "counting"); if (st === "idle") el.classList.add("st-start"); if (st === "over") el.classList.add("st-over"); if (st === "paused") el.classList.add("st-pause", "hud"); if (st === "ready") el.classList.add("ready", "hud"); if (st === "play" || st === "dead") el.classList.add("hud"); }
-function mgReset(){ MG.bx = Math.min(110, MG.W * .3); MG.by = 300; MG.vy = 0; MG.rot = 0; MG.pipes = []; MG.score = 0; MG.isNew = false; MG.deadT = 0; MG.grace = 0; MG.overShown = false; MG.landed = false; MG.landT = 0; $("mgSBest").textContent = MG.best; $("mgScoreNum").textContent = 0; $("mgBestNum").textContent = MG.best; }
+function mgReset(){ MG.tier = 0; $("mgSpeed").classList.remove("pop"); MG.bx = Math.min(110, MG.W * .3); MG.by = 300; MG.vy = 0; MG.rot = 0; MG.pipes = []; MG.score = 0; MG.isNew = false; MG.deadT = 0; MG.grace = 0; MG.overShown = false; MG.landed = false; MG.landT = 0; $("mgSBest").textContent = MG.best; $("mgScoreNum").textContent = 0; $("mgBestNum").textContent = MG.best; }
 function mgSpawn(x){ const lo = 130, hi = 640 - MGC.GROUND - 130, prev = MG.pipes.length ? MG.pipes[MG.pipes.length - 1].gapY : null; let gy = rnd(lo, hi);
   if (prev !== null && Math.random() < MGD.JUMP_RATE) { for (let i = 0; i < 8; i++) { const d = Math.abs(gy - prev); if (d >= MGD.JUMP_MIN && d <= MGD.JUMP_MAX) break; gy = rnd(lo, hi); } }   // ときどき大きく上下させる
   MG.pipes.push({x, gapY:gy, gap:mgGapNow(), passed:false, vt:Math.floor(rnd(0, 5)), vb:Math.floor(rnd(0, 5))}); }
@@ -886,6 +890,7 @@ function mgStep(dt){
   MG.vy += MGC.G * dt; MG.by += MG.vy * dt; MG.rot = clampN(MG.vy / 700, -.45, 1.1);
   if (MG.state === "play") {
     MG.spd = mgSpeedMul();
+    { const tier = Math.floor((MG.spd - 1) / MGD.TIER + 1e-6); if (tier > MG.tier) { MG.tier = tier; const el = $("mgSpeed"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } }
     for (const p of MG.pipes) p.x -= MGC.SPEED * dt * MG.spd;
     const last = MG.pipes[MG.pipes.length - 1]; if (!last || last.x < MG.W - MGC.SPACE) mgSpawn(MG.W + 30);
     while (MG.pipes.length && MG.pipes[0].x < -MGC.PW - 40) MG.pipes.shift();
