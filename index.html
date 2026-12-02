@@ -279,6 +279,10 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 .rng::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #7a8cf0;box-shadow:0 2px 6px rgba(90,80,170,.35)}
 .rng:disabled{opacity:.4}
 .gbtn{width:100%;font-weight:800!important;text-shadow:0 1px 2px rgba(150,60,110,.4);padding:14px 0;border-radius:999px!important;font-size:17px;font-weight:800;color:#fff!important;background:linear-gradient(#f8b9d6,#e98cb9)!important;border:3px solid #fff!important;box-shadow:0 5px 0 #c9709c,0 8px 14px rgba(200,110,160,.3)}
+.gcode{display:flex;gap:8px}
+#gCode{flex:1;min-width:0;padding:12px 14px;border-radius:16px;border:2px solid #cfc9f3;background:#fff;color:#4b4fa0;font:inherit;font-size:16px;font-weight:700;outline:none}
+#setg .gcode button{flex:none;padding:0 20px;border-radius:16px!important;background:linear-gradient(#9cc2ff,#7a8cf0)!important;color:#fff!important;font-weight:800;font-size:16px}
+#gMsg{min-height:20px;margin-top:8px;font-size:14px;font-weight:800;color:#e0679d}
 .gver{text-align:center;font-size:12px;font-weight:700;color:#7a7fd0;opacity:.6}
 #mgSpeed{position:absolute;left:0;right:0;top:27%;text-align:center;font-size:40px;font-weight:800;letter-spacing:.04em;color:#fff;text-shadow:0 4px 0 rgba(255,120,170,.8),0 0 18px rgba(255,150,190,.8);pointer-events:none;opacity:0;z-index:5}
 #mgSpeed.pop{animation:spPop 1.1s ease-out}
@@ -355,7 +359,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
   <div id="title" class="screen">
     <img id="logo" src="logo.webp" alt="みんなのミネラル石けん部">
     <img id="tap" src="tap.webp" alt="TAP TO START">
-    <div id="tVer">ver 0.0.28</div>
+    <div id="tVer">ver 0.0.29</div>
   </div>
   <div id="mg" class="screen">
     <canvas id="mgCanvas"></canvas>
@@ -390,7 +394,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
     </div>
     <div id="mgCount"></div>
     <div id="mgSpeed">SPEED UP!</div>
-    <div id="mgVer">ver 0.0.28</div>
+    <div id="mgVer">ver 0.0.29</div>
     <div id="mgFlash"></div>
   </div>
   <div id="shop" class="screen">
@@ -435,7 +439,12 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
         <h3>そのほか</h3>
         <button class="gbtn" id="gTitleBtn">スタート画面にもどる</button>
       </section>
-      <div class="gver">ver 0.0.28</div>
+      <section class="gcard">
+        <h3>ひみつのコード</h3>
+        <div class="gcode"><input id="gCode" type="text" placeholder="コードを入力" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="gCodeBtn">決定</button></div>
+        <div id="gMsg"></div>
+      </section>
+      <div class="gver">ver 0.0.29</div>
     </main>
   </div>
   <div id="guide"><div id="guideCard"><img src="install-guide.webp" alt="ブラウザで開いている場合は、共有のホーム画面に追加をしてから遊んでね"><button id="guideOk" aria-label="OK"></button></div></div>
@@ -718,7 +727,11 @@ $("nodes").addEventListener("click", e => { const b = e.target.closest("[data-cl
 
 /* ===== ホームのキャラをタップ → 動いて喋る(キャラごとにセリフを足せる) ===== */
 const LINES = {
-  default: ["触らんとって...", "やっほー", "なにしてるん？", "元気だよー", "今日の予定はー？", "投稿見てねー", "A子っていいます"]
+  default: ["触らんとって...", "やっほー", "なにしてるん？", "元気だよー", "今日の予定はー？", "投稿見てねー", "A子っていいます"],
+  fuyu: ["さむいねー", "どこいく？", "手は繋がないよ", "家帰ろー", "サンタさん来るかな？", "うーさむっ", "かわいい？"],
+  shogatsu: ["あけおめー", "ことよろー", "お年玉くれるん？", "寝てたわー", "ウチは餅1個で", "似合ってるやろ？", "来年も一緒やで"],
+  sou: ["夜露死苦", "天上天下唯我独尊", "ブイブイ行くやで！", "ついてこい！", "勝負や！", "やったるで！", "この服装どうや！"],
+  ultimate: ["A子のAはAngelから...", "私は究極完全体", "あるてぃめっと...", "人間の分際で...", "大精霊 アゴタケ", "ウチと契約？", "精霊魔法 ワンネスナビィ"]
 };
 let lastLine = -1, saidT;
 $("charaImg").addEventListener("click", () => {
@@ -727,6 +740,19 @@ $("charaImg").addEventListener("click", () => {
   lastLine = i;
   const img = $("charaImg"), b = $("cSay"); img.classList.remove("hop"); void img.offsetWidth; img.classList.add("hop");
   b.textContent = arr[i]; b.classList.add("on"); clearTimeout(saidT); saidT = setTimeout(() => b.classList.remove("on"), 2200);
+});
+
+
+/* ===== ひみつのコード(動作確認用。いらなくなったらこのブロックと設定画面の「ひみつのコード」を消す) ===== */
+const SECRET_CODES = {
+  "pasSword0": () => {   // アイテム全解放
+    for (const tab in ITEMS) ITEMS[tab].forEach(it => { if (!it.own && !sOwned(tab, it)) (S.owned[tab] = S.owned[tab] || []).push(it.id); });
+    saveS(); if (typeof renderShop === "function") renderShop(); return "アイテムを ぜんぶ かいほうしたよ！";
+  }
+};
+$("gCodeBtn").addEventListener("click", () => {
+  const v = $("gCode").value.trim(), fn = SECRET_CODES[v]; $("gCode").blur();
+  const m = $("gMsg"); if (fn) { $("gCode").value = ""; m.style.color = "#5560c8"; m.textContent = fn(); } else { m.style.color = "#e0679d"; m.textContent = "コードが ちがうみたい"; }
 });
 
 /* ===== 設定(音・スタート画面にもどる) ===== */
