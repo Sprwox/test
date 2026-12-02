@@ -34,6 +34,12 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 #chara img{display:block;height:100%;width:auto}
 #chara::before{content:"";position:absolute;left:50%;bottom:-1.2%;width:70%;height:3.2%;transform:translateX(-50%);border-radius:50%;background:rgba(70,50,60,.28);filter:blur(5px)}
 #home.show #chara{opacity:1}
+#chara img{-webkit-tap-highlight-color:transparent;cursor:pointer;transform-origin:50% 100%}
+#chara img.hop{animation:chHop .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes chHop{0%{transform:none}25%{transform:translateY(-2.2%) scale(.985,1.02) rotate(-1.2deg)}50%{transform:translateY(0) scale(1.02,.975)}75%{transform:translateY(-.8%) rotate(1deg)}100%{transform:none}}
+#cSay{position:absolute;left:50%;top:2%;transform:translate(-50%,-100%) scale(.85);opacity:0;pointer-events:none;white-space:nowrap;padding:10px 18px;border-radius:22px;background:#fff;border:3px solid #b9b0f0;color:#5560c8;font-size:17px;font-weight:800;box-shadow:0 4px 12px rgba(120,110,200,.28);transition:opacity .2s,transform .25s cubic-bezier(.2,1.4,.4,1)}
+#cSay::after{content:"";position:absolute;left:50%;bottom:-10px;width:14px;height:14px;background:#fff;border-right:3px solid #b9b0f0;border-bottom:3px solid #b9b0f0;transform:translateX(-50%) rotate(45deg)}
+#cSay.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
 /* ===== ホーム画面のUI(やわらかいパステル・シャボン玉) ===== */
 .ui{opacity:0;pointer-events:none;transition:opacity .9s ease .35s}
 #home.show .ui{opacity:1}
@@ -335,7 +341,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 </defs></svg>
 <div id="app">
   <div id="home" class="screen">
-    <div id="chara"><img id="charaImg" alt="default" src="default.webp"></div>
+    <div id="chara"><img id="charaImg" alt="default" src="default.webp"><div id="cSay"></div></div>
     <div id="hud" class="ui"><img src="hud.webp" alt=""><div id="clock"><span id="clockDate">--/--</span><span id="clockTime">--:--</span></div></div>
     <a id="btnTt" class="ui" href="https://www.tiktok.com/@pearllab_staff" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><img src="btn-tiktok.webp" alt="TikTok"></a>
     <button class="hbtn ui" id="btnTodo" data-name="Todo" style="animation-delay:-1.2s"><img src="btn-todo.webp" alt="Todo"></button>
@@ -349,7 +355,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
   <div id="title" class="screen">
     <img id="logo" src="logo.webp" alt="みんなのミネラル石けん部">
     <img id="tap" src="tap.webp" alt="TAP TO START">
-    <div id="tVer">ver 0.0.27</div>
+    <div id="tVer">ver 0.0.28</div>
   </div>
   <div id="mg" class="screen">
     <canvas id="mgCanvas"></canvas>
@@ -384,7 +390,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
     </div>
     <div id="mgCount"></div>
     <div id="mgSpeed">SPEED UP!</div>
-    <div id="mgVer">ver 0.0.27</div>
+    <div id="mgVer">ver 0.0.28</div>
     <div id="mgFlash"></div>
   </div>
   <div id="shop" class="screen">
@@ -429,7 +435,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
         <h3>そのほか</h3>
         <button class="gbtn" id="gTitleBtn">スタート画面にもどる</button>
       </section>
-      <div class="gver">ver 0.0.27</div>
+      <div class="gver">ver 0.0.28</div>
     </main>
   </div>
   <div id="guide"><div id="guideCard"><img src="install-guide.webp" alt="ブラウザで開いている場合は、共有のホーム画面に追加をしてから遊んでね"><button id="guideOk" aria-label="OK"></button></div></div>
@@ -709,6 +715,20 @@ $("tList").addEventListener("click", e => {
 $("nodes").addEventListener("click", e => { const b = e.target.closest("[data-claim]"); if (b) claim(Number(b.dataset.claim)); });
 
 
+
+/* ===== ホームのキャラをタップ → 動いて喋る(キャラごとにセリフを足せる) ===== */
+const LINES = {
+  default: ["触らんとって...", "やっほー", "なにしてるん？", "元気だよー", "今日の予定はー？", "投稿見てねー", "A子っていいます"]
+};
+let lastLine = -1, saidT;
+$("charaImg").addEventListener("click", () => {
+  const arr = LINES[homeChara] || LINES.default; let i = Math.floor(Math.random() * arr.length);
+  if (arr.length > 1) while (i === lastLine) i = Math.floor(Math.random() * arr.length);
+  lastLine = i;
+  const img = $("charaImg"), b = $("cSay"); img.classList.remove("hop"); void img.offsetWidth; img.classList.add("hop");
+  b.textContent = arr[i]; b.classList.add("on"); clearTimeout(saidT); saidT = setTimeout(() => b.classList.remove("on"), 2200);
+});
+
 /* ===== 設定(音・スタート画面にもどる) ===== */
 const SETKEY = "mineral-set-v1";
 let SET = {bgmOn:true, bgmVol:.7, sfxOn:true, sfxVol:.8};
@@ -832,7 +852,7 @@ const MG = {jumpT:0, open:false, state:"idle", prev:"play", W:360, S:1, t:0, las
 try { MG.best = Number(localStorage.getItem(MGK)) || 0; } catch(e) {}
 const mgFly = new Image(); mgFly.src = "mg-fly.webp";
 const mgFoe = new Image(); mgFoe.src = "mg-enemy.webp";   // 上下に動いて邪魔してくる敵
-const FOE = {W:74, R:22, AMP:95, FREQ:3.2, CHANCE:.35, FROM:3};
+const FOE = {W:74, R:22, AMP:95, FREQ:1.5, CHANCE:.35, FROM:3};
 const mgJump = new Image(); mgJump.src = "mg-jump.webp";
 const mgBot = new Image(); mgBot.src = "mg-bottles.webp";
 const BOT = [{sx:0,sw:192,ch:330,ty:336,th:132,t0:11},{sx:200,sw:192,ch:330,ty:336,th:132,t0:11},{sx:400,sw:192,ch:330,ty:336,th:132,t0:12},{sx:600,sw:192,ch:330,ty:336,th:132,t0:11},{sx:800,sw:192,ch:330,ty:336,th:132,t0:4}];   // 瓶5色: 上(ポンプ〜ラベル)の絵 + すき間をうめるタイル(上下たがいちがいに並べるので、のばさずに自然につながる)
@@ -948,7 +968,7 @@ function mgSetState(st){ if (st === "idle") $("mgChar").src = pickFace(); if (st
 function mgReset(){ MG.tier = 0; $("mgSpeed").classList.remove("pop"); MG.bx = Math.min(110, MG.W * .3); MG.by = 300; MG.vy = 0; MG.rot = 0; MG.pipes = []; MG.foes = []; MG.score = 0; MG.isNew = false; MG.deadT = 0; MG.grace = 0; MG.overShown = false; MG.landed = false; MG.landT = 0; $("mgSBest").textContent = MG.best; $("mgScoreNum").textContent = 0; $("mgBestNum").textContent = MG.best; }
 function mgSpawn(x){ const lo = 130, hi = 640 - MGC.GROUND - 130, prev = MG.pipes.length ? MG.pipes[MG.pipes.length - 1].gapY : null; let gy = rnd(lo, hi);
   if (prev !== null && Math.random() < MGD.JUMP_RATE) { for (let i = 0; i < 8; i++) { const d = Math.abs(gy - prev); if (d >= MGD.JUMP_MIN && d <= MGD.JUMP_MAX) break; gy = rnd(lo, hi); } }   // ときどき大きく上下させる
-  if (MG.pipes.length && MG.score >= FOE.FROM && Math.random() < FOE.CHANCE) { const pv = MG.pipes[MG.pipes.length - 1], gt = 640 - MGC.GROUND; MG.foes.push({x:(pv.x + MGC.PW + x) / 2, base:clampN((pv.gapY + gy) / 2, 150, gt - 150), ph:rnd(0, 6.28), y:0}); }
+  if (MG.pipes.length && MG.score >= FOE.FROM && Math.random() < FOE.CHANCE) { const gt = 640 - MGC.GROUND; MG.foes.push({x:x + MGC.PW + (MGC.SPACE - MGC.PW) / 2, base:rnd(170, gt - 170), ph:rnd(0, 6.28), y:0}); }
   MG.pipes.push({x, gapY:gy, gap:mgGapNow(), passed:false, vt:Math.floor(rnd(0, 5)), vb:Math.floor(rnd(0, 5))}); }
 function mgFlap(){
   if (!MG.open) return;
