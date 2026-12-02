@@ -349,7 +349,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
   <div id="title" class="screen">
     <img id="logo" src="logo.webp" alt="みんなのミネラル石けん部">
     <img id="tap" src="tap.webp" alt="TAP TO START">
-    <div id="tVer">ver 0.0.26</div>
+    <div id="tVer">ver 0.0.27</div>
   </div>
   <div id="mg" class="screen">
     <canvas id="mgCanvas"></canvas>
@@ -384,7 +384,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
     </div>
     <div id="mgCount"></div>
     <div id="mgSpeed">SPEED UP!</div>
-    <div id="mgVer">ver 0.0.26</div>
+    <div id="mgVer">ver 0.0.27</div>
     <div id="mgFlash"></div>
   </div>
   <div id="shop" class="screen">
@@ -429,7 +429,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
         <h3>そのほか</h3>
         <button class="gbtn" id="gTitleBtn">スタート画面にもどる</button>
       </section>
-      <div class="gver">ver 0.0.26</div>
+      <div class="gver">ver 0.0.27</div>
     </main>
   </div>
   <div id="guide"><div id="guideCard"><img src="install-guide.webp" alt="ブラウザで開いている場合は、共有のホーム画面に追加をしてから遊んでね"><button id="guideOk" aria-label="OK"></button></div></div>
@@ -763,7 +763,8 @@ const ITEMS = {
     {id:"default",  name:"A子",         desc:"いつものウチ",           price:0,   own:true, img:"default.webp",         th:"chara-th-default.webp"},
     {id:"fuyu",     name:"A子(冬)",     desc:"手は繋がないよ？",         price:500, img:"chara-fuyu.webp",     th:"chara-th-fuyu.webp"},
     {id:"shogatsu", name:"A子(正月)",   desc:"今年もよろしくね",         price:500, img:"chara-shogatsu.webp", th:"chara-th-shogatsu.webp"},
-    {id:"sou",      name:"A子(総長)",   desc:"あんま舐めんなよ？",       price:600, img:"chara-sou.webp",      th:"chara-th-sou.webp"}
+    {id:"sou",      name:"A子(総長)",   desc:"あんま舐めんなよ？",       price:600, img:"chara-sou.webp",      th:"chara-th-sou.webp"},
+    {id:"ultimate", name:"A子(究極)",   desc:"あるてぃめっと",           price:900, img:"chara-ultimate.webp", th:"chara-th-ultimate.webp"}
   ],
   bg: [], season: [], game: []
 };
@@ -827,9 +828,11 @@ const MGD = {SPEED_UP:.004, SPEED_MAX:1.9, GAP_MIN:130, GAP_SHRINK:.4, JUMP_RATE
 const mgSpeedMul = () => Math.min(MGD.SPEED_MAX, 1 + MGD.SPEED_UP * MG.score);
 const mgGapNow = () => Math.max(MGD.GAP_MIN, MGC.GAP - MGD.GAP_SHRINK * MG.score);
 const MGC = {G:1650, FLAP:-470, SPEED:150, GAP:180, PW:66, SPACE:208, GROUND:74, R:13};   // 重力・ジャンプ・速さ・すき間・瓶の幅・間隔・地面の高さ・当たりの半径
-const MG = {jumpT:0, open:false, state:"idle", prev:"play", W:360, S:1, t:0, last:0, raf:0, bx:100, by:300, vy:0, rot:0, pipes:[], score:0, best:0, isNew:false, spd:.45, deadT:0, flash:0, ctx:null, overShown:false};
+const MG = {jumpT:0, open:false, state:"idle", prev:"play", W:360, S:1, t:0, last:0, raf:0, bx:100, by:300, vy:0, rot:0, pipes:[], foes:[], score:0, best:0, isNew:false, spd:.45, deadT:0, flash:0, ctx:null, overShown:false};
 try { MG.best = Number(localStorage.getItem(MGK)) || 0; } catch(e) {}
 const mgFly = new Image(); mgFly.src = "mg-fly.webp";
+const mgFoe = new Image(); mgFoe.src = "mg-enemy.webp";   // 上下に動いて邪魔してくる敵
+const FOE = {W:74, R:22, AMP:95, FREQ:3.2, CHANCE:.35, FROM:3};
 const mgJump = new Image(); mgJump.src = "mg-jump.webp";
 const mgBot = new Image(); mgBot.src = "mg-bottles.webp";
 const BOT = [{sx:0,sw:192,ch:330,ty:336,th:132,t0:11},{sx:200,sw:192,ch:330,ty:336,th:132,t0:11},{sx:400,sw:192,ch:330,ty:336,th:132,t0:12},{sx:600,sw:192,ch:330,ty:336,th:132,t0:11},{sx:800,sw:192,ch:330,ty:336,th:132,t0:4}];   // 瓶5色: 上(ポンプ〜ラベル)の絵 + すき間をうめるタイル(上下たがいちがいに並べるので、のばさずに自然につながる)
@@ -926,6 +929,7 @@ function bottleHit(x, yTip, vi, flip){
   }
   return false;
 }
+function mgFoeHit(){ for (const f of MG.foes) { const dx = f.x - MG.bx, dy = f.y - MG.by, r = FOE.R + MGC.R * .85; if (dx * dx + dy * dy < r * r) return true; } return false; }
 function mgHit(){
   for (const p of MG.pipes) {
     const top = p.gapY - p.gap / 2, bot = p.gapY + p.gap / 2;
@@ -941,9 +945,10 @@ function sfxHit(v){ if (playSfx("hit", v || .8)) return; if (!AUD.ctx || AUD.sfx
 
 /* 進行 */
 function mgSetState(st){ if (st === "idle") $("mgChar").src = pickFace(); if (st === "paused") $("mgPFace").src = pickFace(); MG.state = st; const el = $("mg"); el.classList.remove("st-start", "st-over", "st-pause", "ready", "hud", "counting"); if (st === "count") el.classList.add("hud", "counting"); if (st === "idle") el.classList.add("st-start"); if (st === "over") el.classList.add("st-over"); if (st === "paused") el.classList.add("st-pause", "hud"); if (st === "ready") el.classList.add("ready", "hud"); if (st === "play" || st === "dead") el.classList.add("hud"); }
-function mgReset(){ MG.tier = 0; $("mgSpeed").classList.remove("pop"); MG.bx = Math.min(110, MG.W * .3); MG.by = 300; MG.vy = 0; MG.rot = 0; MG.pipes = []; MG.score = 0; MG.isNew = false; MG.deadT = 0; MG.grace = 0; MG.overShown = false; MG.landed = false; MG.landT = 0; $("mgSBest").textContent = MG.best; $("mgScoreNum").textContent = 0; $("mgBestNum").textContent = MG.best; }
+function mgReset(){ MG.tier = 0; $("mgSpeed").classList.remove("pop"); MG.bx = Math.min(110, MG.W * .3); MG.by = 300; MG.vy = 0; MG.rot = 0; MG.pipes = []; MG.foes = []; MG.score = 0; MG.isNew = false; MG.deadT = 0; MG.grace = 0; MG.overShown = false; MG.landed = false; MG.landT = 0; $("mgSBest").textContent = MG.best; $("mgScoreNum").textContent = 0; $("mgBestNum").textContent = MG.best; }
 function mgSpawn(x){ const lo = 130, hi = 640 - MGC.GROUND - 130, prev = MG.pipes.length ? MG.pipes[MG.pipes.length - 1].gapY : null; let gy = rnd(lo, hi);
   if (prev !== null && Math.random() < MGD.JUMP_RATE) { for (let i = 0; i < 8; i++) { const d = Math.abs(gy - prev); if (d >= MGD.JUMP_MIN && d <= MGD.JUMP_MAX) break; gy = rnd(lo, hi); } }   // ときどき大きく上下させる
+  if (MG.pipes.length && MG.score >= FOE.FROM && Math.random() < FOE.CHANCE) { const pv = MG.pipes[MG.pipes.length - 1], gt = 640 - MGC.GROUND; MG.foes.push({x:(pv.x + MGC.PW + x) / 2, base:clampN((pv.gapY + gy) / 2, 150, gt - 150), ph:rnd(0, 6.28), y:0}); }
   MG.pipes.push({x, gapY:gy, gap:mgGapNow(), passed:false, vt:Math.floor(rnd(0, 5)), vb:Math.floor(rnd(0, 5))}); }
 function mgFlap(){
   if (!MG.open) return;
@@ -952,7 +957,7 @@ function mgFlap(){
 }
 const mgLand = Array.from({length:2}, (_, i) => { const im = new Image(); im.src = "mg-land-" + (i + 1) + ".webp"; return im; });
 function mgDie(ground){
-  MG.state = "dead"; MG.deadT = 0; MG.flash = 1; sfxHit(ground ? .45 : .8);
+  MG.state = "dead"; MG.deadT = 0; MG.flash = 1; sfxHit(ground ? .2 : .35);
   MG.landIdx = Math.floor(Math.random() * mgLand.length); MG.landed = !!ground; MG.landT = 0;   // 落ちたときの姿(ランダム)
   if (MG.score > MG.best) { MG.best = MG.score; MG.isNew = true; try { localStorage.setItem(MGK, String(MG.best)); } catch(e) {} }
 }
@@ -973,10 +978,12 @@ function mgStep(dt){
     for (const p of MG.pipes) p.x -= MGC.SPEED * dt * MG.spd;
     const last = MG.pipes[MG.pipes.length - 1]; if (!last || last.x < MG.W - MGC.SPACE) mgSpawn(MG.W + 30);
     while (MG.pipes.length && MG.pipes[0].x < -MGC.PW - 40) MG.pipes.shift();
+    for (const f of MG.foes) { f.x -= MGC.SPEED * dt * MG.spd; f.y = clampN(f.base + Math.sin(MG.t * FOE.FREQ + f.ph) * FOE.AMP, 50, 640 - MGC.GROUND - 50); }
+    while (MG.foes.length && MG.foes[0].x < -60) MG.foes.shift();
     for (const p of MG.pipes) if (!p.passed && p.x + MGC.PW < MG.bx - MGC.R) { p.passed = true; MG.score++; $("mgScoreNum").textContent = MG.score; sfxScore(); }
     if (MG.by < MGC.R) { MG.by = MGC.R; if (MG.vy < 0) MG.vy = 0; }
     if (MG.by + MGC.R > gt) { MG.by = gt - MGC.R; mgDie(true); }
-    else if (mgHit()) mgDie();
+    else if (mgHit() || mgFoeHit()) mgDie();
   } else {   // dead: 地面まで落ちる
     MG.spd = 0; MG.deadT += dt;
     if (MG.by + MGC.R >= gt) { MG.by = gt - MGC.R; MG.vy = 0; if (!MG.landed) { MG.landed = true; MG.landT = 0; } }
@@ -991,6 +998,7 @@ function mgDraw(dt){
     if (mgBot.complete && mgBot.naturalWidth) { bottleDraw(g, p.vt, p.x, p.gapY - p.gap / 2, p.gapY - p.gap / 2 + 90, true); bottleDraw(g, p.vb, p.x, p.gapY + p.gap / 2, 720 - (p.gapY + p.gap / 2), false); }
     else { capBottle(g, p.x, p.gapY - p.gap / 2, MGC.PW); pumpBottle(g, p.x, p.gapY + p.gap / 2, MGC.PW); }
   }
+  if (mgFoe.complete && mgFoe.naturalWidth) for (const f of MG.foes) { const w = FOE.W * (1 + .05 * Math.sin(MG.t * 6 + f.ph)), h = w * mgFoe.naturalHeight / mgFoe.naturalWidth; g.drawImage(mgFoe, f.x - w / 2, f.y - h / 2, w, h); }
   mgGround(g, dt);
   if (MG.landed && MG.state === "dead") {   // 地面についた姿
     const im = mgLand[MG.landIdx || 0];
@@ -1032,7 +1040,7 @@ $("mgPTop").addEventListener("click", closeMg);
 document.addEventListener("visibilitychange", () => { if (document.hidden && MG.open && (MG.state === "play" || MG.state === "count")) { if (MG.state === "play") MG.prev = "play"; clearTimeout(MG.cdT); mgSetState("paused"); } });
 
 /* 先読み(切り替え時に画像が遅れて出ないように) */
-["home-bg.jpg", "install-guide.webp", "ui-rw-head.webp", "ui-rw-1.webp", "ui-rw-2.webp", "ui-rw-3.webp", "ui-nav-home.webp", "ui-nav-todo.webp", "ui-nav-game.webp", "ui-nav-shop.webp", "shop-head.webp", "shop-tab1.webp", "shop-tab2.webp", "shop-tab3.webp", "shop-tab4.webp", "shop-bag.webp", "mg-land-1.webp", "mg-land-2.webp", "shop-bg.webp", "chara-th-default.webp", "chara-th-fuyu.webp", "chara-th-shogatsu.webp", "chara-th-sou.webp", "chara-fuyu.webp", "chara-shogatsu.webp", "chara-sou.webp", "ui-nav-set.webp", "default.webp", "mg-fly.webp", "mg-jump.webp", "mg-fall.webp", "mg-bottles.webp", "mg-face-1.webp", "mg-face-2.webp", "mg-face-3.webp", "mg-face-4.webp", "mg-face-5.webp", "mg-face-6.webp", "hud.webp", "btn-todo.webp", "btn-tiktok.webp", "btn-game.webp", "btn-shop.webp", "btn-set.webp"].forEach(src => { const i = new Image(); i.src = src; });
+["home-bg.jpg", "install-guide.webp", "ui-rw-head.webp", "ui-rw-1.webp", "ui-rw-2.webp", "ui-rw-3.webp", "ui-nav-home.webp", "ui-nav-todo.webp", "ui-nav-game.webp", "ui-nav-shop.webp", "shop-head.webp", "shop-tab1.webp", "shop-tab2.webp", "shop-tab3.webp", "shop-tab4.webp", "shop-bag.webp", "mg-land-1.webp", "mg-land-2.webp", "shop-bg.webp", "chara-th-default.webp", "chara-th-fuyu.webp", "chara-th-shogatsu.webp", "chara-th-sou.webp", "chara-th-ultimate.webp", "chara-fuyu.webp", "chara-shogatsu.webp", "chara-sou.webp", "ui-nav-set.webp", "default.webp", "mg-fly.webp", "mg-jump.webp", "mg-fall.webp", "mg-bottles.webp", "mg-face-1.webp", "mg-face-2.webp", "mg-face-3.webp", "mg-face-4.webp", "mg-face-5.webp", "mg-face-6.webp", "hud.webp", "btn-todo.webp", "btn-tiktok.webp", "btn-game.webp", "btn-shop.webp", "btn-set.webp"].forEach(src => { const i = new Image(); i.src = src; });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
