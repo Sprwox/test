@@ -249,6 +249,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
 .mgrule{font-size:13px;font-weight:800;color:#7a80d0;margin-top:-6px}
 #mgCount{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:150px;font-weight:800;color:#fff;text-shadow:0 5px 0 rgba(120,110,220,.55),0 0 28px rgba(110,120,230,.7);pointer-events:none;z-index:6}
 #mg.counting #mgCount{display:flex}
+#tVer{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));text-align:center;font-size:11px;font-weight:700;color:#7a7fd0;opacity:.75;pointer-events:none}
 #mgVer{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));text-align:center;font-size:11px;font-weight:700;color:#7a7fd0;opacity:.55;display:none;pointer-events:none}
 #mg.st-start #mgVer{display:block}
 #setg{z-index:12;display:none;flex-direction:column;background:linear-gradient(#bed2fe,#d3d6fb 45%,#e8e1fb);color:#4b4fa0;opacity:0;transform:scale(.97);transition:opacity .25s ease,transform .35s cubic-bezier(.2,1.3,.4,1);overflow:hidden}
@@ -348,6 +349,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
   <div id="title" class="screen">
     <img id="logo" src="logo.webp" alt="みんなのミネラル石けん部">
     <img id="tap" src="tap.webp" alt="TAP TO START">
+    <div id="tVer">ver 0.0.26</div>
   </div>
   <div id="mg" class="screen">
     <canvas id="mgCanvas"></canvas>
@@ -382,7 +384,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
     </div>
     <div id="mgCount"></div>
     <div id="mgSpeed">SPEED UP!</div>
-    <div id="mgVer">ver 26</div>
+    <div id="mgVer">ver 0.0.26</div>
     <div id="mgFlash"></div>
   </div>
   <div id="shop" class="screen">
@@ -427,7 +429,7 @@ body{display:flex;justify-content:center;font-family:"M PLUS Rounded 1c","Hiragi
         <h3>そのほか</h3>
         <button class="gbtn" id="gTitleBtn">スタート画面にもどる</button>
       </section>
-      <div class="gver">ver 26</div>
+      <div class="gver">ver 0.0.26</div>
     </main>
   </div>
   <div id="guide"><div id="guideCard"><img src="install-guide.webp" alt="ブラウザで開いている場合は、共有のホーム画面に追加をしてから遊んでね"><button id="guideOk" aria-label="OK"></button></div></div>
@@ -758,7 +760,7 @@ setInterval(() => { if ($("todo").classList.contains("open")) { const d = T.day;
    キャラ→ホームの子を変更 / 背景・季節限定→ホーム背景を変更 / ミニゲーム→今は買うだけ(効果は後で) */
 const ITEMS = {
   chara: [
-    {id:"default",  name:"A子",         desc:"いつものわたし",           price:0,   own:true, img:"default.webp",         th:"chara-th-default.webp"},
+    {id:"default",  name:"A子",         desc:"いつものウチ",           price:0,   own:true, img:"default.webp",         th:"chara-th-default.webp"},
     {id:"fuyu",     name:"A子(冬)",     desc:"手は繋がないよ？",         price:500, img:"chara-fuyu.webp",     th:"chara-th-fuyu.webp"},
     {id:"shogatsu", name:"A子(正月)",   desc:"今年もよろしくね",         price:500, img:"chara-shogatsu.webp", th:"chara-th-shogatsu.webp"},
     {id:"sou",      name:"A子(総長)",   desc:"あんま舐めんなよ？",       price:600, img:"chara-sou.webp",      th:"chara-th-sou.webp"}
@@ -788,7 +790,7 @@ function renderShop(){
   $("sList").innerHTML = list.map(it => {
     const own = sOwned(sTab, it), eq = sEquipped(tab_(), it), armed = sArm === it.id;
     const btn = !own ? '<button class="rbuy' + (armed ? " arm" : "") + '" data-buy="' + it.id + '">' + (armed ? "もう一度" : "購入") + '</button>'
-      : eq ? '<button class="rbuy eq" disabled>きている</button>' : '<button class="rbuy use" data-use="' + it.id + '">きがえる</button>';
+      : eq ? '<button class="rbuy eq" disabled>設定中</button>' : '<button class="rbuy use" data-use="' + it.id + '">きがえる</button>';
     return '<div class="row"><div class="rth"><i></i><img src="' + it.th + '" alt=""></div><div class="rinfo"><div class="rname">' + esc(it.name) + '</div><div class="rdesc">' + esc(it.desc || "") + '</div>' +
       (own ? "" : '<div class="rpr"><svg class="ic"><use href="#i-star"/></svg>' + it.price + '</div>') + '</div>' + btn + '</div>';
   }).join("");
